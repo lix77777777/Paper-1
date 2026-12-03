@@ -1,0 +1,231 @@
+\section{Proof of Theorem~\ref{thm:headline}}\label{app:dsecond}
+\providecommand{\dsecind}{\mathbb I}
+\begingroup
+Use the notation and indexed tape of Section~\ref{sec:algorithm}. All tests and replacements in the slow branch occur after a played round $t<T$.
+
+\paragraph{Regime reduction and parameter bounds.}
+Put $\mathcal E=\sqrt{TL}\,b^2\Lambda/\rho^3$. On the trivial branch $110\mathcal E\ge T$, always playing expert~$1$ gives zero replication failure and regret at most $T$. This branch includes every $K\le20$: for $\log4\le K\le20$, $\Lambda\ge K$, $L\ge K$, and $110b^2\ge110(\log4)^2>211$, so $110\mathcal E>211\sqrt T\,K^{3/2}$, which exceeds $T=e^K/4$ because $e^{K/2}/K^{3/2}$ achieves its maximum on $[\log4,20]$ at $K=20$ with value $e^{10}/20^{3/2}<247<422$ (the log derivative is $(K-3)/(2K)$ and the other endpoint gives $2/(\log4)^{3/2}<2$).
+
+For explicit endpoint estimates, the first three terms of the series for $2\operatorname{arctanh}(1/3)=\log2$ give $\log2>693/1000$. Also $(447/100)^2<20$ and
+\[
+ 20000<\sum_{j=0}^{20}10^j/j!<e^{10}
+ <\sum_{j=0}^{40}10^j/j!+\frac{10^{41}}{41!}(1-10/42)^{-1}<22027.
+\]
+Thus $e^{10}/20^{3/2}<22027/(20\cdot447/100)<247$.
+
+Henceforth $110\mathcal E<T$, so $K>20$. Since $\log y/y\le 1/e<2/5$ for $y>0$ and $d\Lambda/dK=1-1/K>0$,
+\begin{equation}\label{dsec:regime}
+ \frac{\Lambda}{K}=1-\frac{\log(K/20)}{K}\ge 1-\frac{1}{20e}>\frac{49}{50},\qquad 20<\Lambda\le K.
+\end{equation}
+From $\rho\le1<3\log2$ and $K>20$, we obtain
+\begin{equation}\label{dsec:basic}
+ b>\frac43,\quad L>1,\quad q>3,\quad q\le\frac{3b}{\rho},\quad k>180,\quad \sqrt{TL}>\sqrt T=\frac{e^{K/2}}{2}>10000.
+\end{equation}
+In particular, $k\theta=\Lambda$, $Te^{-\Lambda}=K/80$, and (using $-\log(1-\varepsilon)\le\varepsilon/(1-\varepsilon)$ and $e^{-1/3}\ge58/81$)
+\begin{equation}\label{dsec:epsilon}
+ \varepsilon\le\frac{K\rho}{240\Lambda}<\frac{\rho}{235},\qquad
+ -\log(1-\varepsilon)\le\frac{\rho}{234},\qquad
+ \beta:=(1-\varepsilon)e^{-q\theta}=(1-\varepsilon)e^{-\rho/3}>\frac{7}{10}.
+\end{equation}
+Moreover, $C_{\mathrm d}\ge q$, $J\ge 2kq$, and $1-\gamma\ge 197/600$ give $a/q\ge\frac{61}{5}(1-\gamma)k\sqrt{TL}/\rho>3000/\rho$, so
+\begin{equation}\label{dsec:q-over-a}
+ \frac{q}{a}\le\frac{\rho}{3000},\qquad a>1.
+\end{equation}
+
+\paragraph{Tracking baseline (fixed share).}
+For the fixed-share baseline $v_t,m_t,M_t,X_i(t),U_i(t),E_i(t)$ of Section~\ref{sec:algorithm} with $H=(\log(2nT)+1)/\eta$, we record the standard tracking inequalities \citep{herbster1998}.
+\begin{lemma}\label{dprime:tracking}
+For every deterministic cost sequence and $0\le s<t\le T$,
+\begin{equation}\label{dsec:tracking}
+\begin{gathered}
+ M_t-M_s\le C_i(t)-C_i(s)+H\quad(1\le i\le n),\qquad
+ \sum_{t=1}^T v_t\cdot c_t\le M_T+\frac{\eta T}{8},\\
+ 0\le E_i(t)\le H,\qquad
+ 0\le U_i(t)-U_i(t-1)\le1,\qquad U_i(t)\le t,\qquad
+ H\le\frac54\sqrt{TL}.
+\end{gathered}
+\end{equation}
+If $P(\pi)$ is the Markov path law on $\{1,\ldots,n\}^T$ with uniform initial distribution and transitions $(1-\alpha)\dsecind_{\{j=i\}}+\alpha/n$, then
+\begin{equation}\label{dsec:partition}
+ e^{-\eta M_t}=\sum_{\pi\in\{1,\ldots,n\}^T}P(\pi)e^{-\eta\sum_{r=1}^t c_r(\pi_r)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induction on $t$ shows $v_t$ is the predictive marginal of $\pi_t$ under $P(\pi)$ reweighted by costs through $t-1$, with normalizing factor $e^{-\eta m_t}$, proving~\eqref{dsec:partition}. Under this posterior after round $s$, staying at expert $i$ throughout $s+1,\ldots,t$ has probability at least $(\alpha/n)(1-\alpha)^{t-s-1}$ (for $s=0$, $1/n\ge\alpha/n$). Taking $-\eta^{-1}\log$ of the partition-function ratio and using $-(T-1)\log(1-\alpha)\le(T-1)\alpha/(1-\alpha)<1$ gives the interval bound $M_t-M_s\le C_i(t)-C_i(s)+H$. Applying Hoeffding's lemma \citep{cesabianchi2006} to a $[0,1]$ cost drawn from $v_t$ gives $v_t\cdot c_t\le m_t+\eta/8$. Writing $E_i(t)=\max_{0\le s\le t}\{M_t-M_s-C_i(t)+C_i(s)\}$ yields $0\le E_i(t)\le H$. Since $m_t\in[0,1]$, increments of $X_i$ lie in $[-1,1]$, giving the bounds on $U_i$. Finally, $\log(2nT)=L-\log2$ and $1-\log2<1/2<L/4$ give $H\le\frac54\sqrt{TL}$.
+\end{proof}
+
+\paragraph{Survival and exact sampling.}
+Fix a deterministic cost sequence. Let the \emph{uncapped slow algorithm} be Algorithm~\ref{alg:main} without the proposal cap. For a reference candidate (uniform $I$, independent $Z\sim\mathrm{Exp}(q)$, independent test uniforms), define
+\[
+ s_i(t)=\int_0^\infty qe^{-qz}\prod_{r=1}^t(1-h_r(i,z))\,dz,\qquad
+ \bar s(t)=\frac1n\sum_i s_i(t),\qquad w_i(t)=e^{-q\ell_i(t)},
+\]
+with $s_i(0)=\bar s(0)=1$.
+\begin{lemma}\label{dsec:survival}
+For $0\le t\le T$,
+\begin{equation}\label{dsec:sandwich}
+ (1-\varepsilon)w_i(t)\le s_i(t)\le e^{q\theta}w_i(t).
+\end{equation}
+Every replacement proposal accepts with probability at least $\beta\ge 7/10$, and its accepted pair has exactly the reference law conditional on survival through the replacement time. In the uncapped slow algorithm the current pair after time $t<T$ has this conditional law; thus with $Q_t(i)=s_i(t)/\sum_js_j(t)$, $p_i(U)=(a+U_i)^{-q}/\sum_j(a+U_j)^{-q}$, and $\mathcal D=e^{q\theta}/(1-\varepsilon)$, the round-$t$ action law is $Q_{t-1}$ and $Q_t(i)\le\mathcal Dp_i(U(t))$.
+\end{lemma}
+\begin{proof}
+At $t=0$ the sandwich is trivial. For $t\ge1$, the round-$t$ test kills every $z\le\ell_i(t)-\theta$, giving $s_i(t)\le e^{q\theta}w_i(t)$ (trivially valid when $\ell_i(t)<\theta$). For the lower bound, when $z\ge\ell_i(t)$, monotonicity of $U_i$ and $k\theta=\Lambda$ yield $h_r(i,z)\le e^{-\Lambda}e^{-k(z-\ell_i(t))}$ for all $r\le t$. By a union bound over $r\le t$ and $Te^{-\Lambda}=K/80$,
+\[
+ \Pr(Z\ge\ell_i(t),\,\mathrm{Kill}_t\mid I=i)
+ \le t e^{-\Lambda}\int_{\ell_i(t)}^\infty qe^{-qz}e^{-k(z-\ell_i(t))}\,dz
+ =t e^{-\Lambda}\frac{q}{q+k}w_i(t)\le\varepsilon w_i(t).
+\]
+Subtracting from $\Pr(Z\ge\ell_i(t))=w_i(t)$ gives~\eqref{dsec:sandwich}.
+
+Integrating the independent race over $\tau_i=s$ gives $\Pr(I=i)=\omega_i/Z_\omega$ (where $Z_\omega=\sum_j\omega_j$), so the proposal density on $z\ge\kappa_i$ is $\omega_i q e^{-q(z-\kappa_i)}/Z_\omega=qe^{-qz}/Z_\omega$. Since $F_i(z)=0$ for $0\le z<\kappa_i$, acceptance yields density proportional to $qe^{-qz}F_i(z)$ on $z\ge0$, the exact conditional-survivor law. As $\omega_i\le e^{q\theta}w_i(t)$, the acceptance probability is $(\sum_i s_i(t))/Z_\omega\ge(1-\varepsilon)e^{-q\theta}=\beta>7/10$, so uncapped replacements terminate a.s.\ with at most $1/\beta<10/7$ expected proposals. Induction on $t$ (combining survival of probability $\bar s(t)/\bar s(t-1)$ with replacement on death) shows the candidate after round $t$ has the conditional-survivor law, and normalizing~\eqref{dsec:sandwich} gives $Q_t\le\mathcal D p(U(t))$.
+\end{proof}
+
+\paragraph{Counts, variation, and weighted deaths.}
+Let $N_{\mathrm{death}}$ count selected-candidate deaths at times $t<T$ in the uncapped slow algorithm. Set $d_t=1-\bar s(t)/\bar s(t-1)$, $\Psi_t=-\log \bar s(t)$ ($\Psi_0=0$), $u_t=\min_i U_i(t)$, and $f_t=a/(a+u_t)$.
+\begin{lemma}\label{dsec:weighted}
+Conditional on a fixed cost sequence,
+\begin{equation}\label{dsec:count-variation}
+\begin{gathered}
+ \E N_{\mathrm{death}}=\sum_{t<T}d_t\le q\log(1+T/a)-\log(1-\varepsilon)\le qK,\qquad \E N_{\mathrm{death}}\le T,\\
+ \sum_{t<T}\|Q_t-Q_{t-1}\|_1\le2\E N_{\mathrm{death}},\qquad \sum_{t<T}f_td_t\le C_{\mathrm d}.
+\end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{dsec:survival}, $d_t$ is the death probability at $t$, and $d_t\le-\log(1-d_t)=\Psi_t-\Psi_{t-1}$, so $\E N_{\mathrm{death}}\le \Psi_{T-1}$. By~\eqref{dsec:sandwich} and $U_i(T-1)\le T$, $\Psi_{T-1}\le q\log(1+T/a)-\log(1-\varepsilon)\le qK$ (using $a>1$, $-\log(1-\varepsilon)\le\rho/234\le q\log2$, and $\log(1+T)+\log2\le K$). Since each $s_i(t)$ is nonincreasing, $Q_{t-1}(i)-Q_t(i)\le(s_i(t-1)-s_i(t))/\sum_j s_j(t-1)$; summing positive parts gives $\|Q_t-Q_{t-1}\|_1\le2d_t$.
+
+For the weighted sum, the expert attaining $u_t$ gives $\bar s(t)\ge\frac{1-\varepsilon}{n}f_t^q$, hence $\Psi_t\le\zeta+q\log(1/f_t)$ with $\zeta=\log n-\log(1-\varepsilon)$. Since $f_t$ is nonincreasing, letting $j(y)=\max(\{0\}\cup\{t<T:f_t\ge y\})$ and writing $f_t=\int_0^1\dsecind_{\{y\le f_t\}}\,dy$,
+\[
+ \sum_{t<T}f_td_t
+ \le\int_0^1\sum_{t\le j(y)}(\Psi_t-\Psi_{t-1})\,dy
+ =\int_0^1 \Psi_{j(y)}\,dy
+ \le\int_0^1\{\zeta+q\log(1/y)\}\,dy=\zeta+q=C_{\mathrm d}.
+\]
+\end{proof}
+
+\paragraph{Concentration and local perturbations.}
+For independent cost samples $c,c'$ from the same product law, put $\Delta=\max_{1\le t\le T,\,1\le i\le n}|X_i(t)-X_i'(t)|$, $x=\Delta/a$, and $\delta_t=\Delta/(a+\min\{u_t,u_t'\})$.
+\begin{lemma}\label{dsec:concentration}
+We have $\E\Delta\le2\sqrt{TL}$. For fixed samples, $|U_i(t)-U_i'(t)|\le\Delta$, $|u_t-u_t'|\le\Delta$, and in either run
+\begin{equation}\label{dsec:local}
+ \delta_t\le x(1+x)f_t,\qquad \delta_t\le x,\qquad |\ell_i(t)-\ell_i'(t)|\le\delta_t.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Changing one cost vector changes every path loss in~\eqref{dsec:partition} by at most $1$, hence $M_t$ by at most $1$ and $X_i(t)$ by at most $2$. Thus $Y_{t,i}=X_i(t)-X_i'(t)$ is a mean-zero function of $2t$ independent vectors with bounded differences at most $2$. Iterating Hoeffding's lemma along its Doob martingale \citep{cesabianchi2006} yields $\E e^{\pm\lambda Y_{t,i}}\le\exp(\frac{\lambda^2}{8}\cdot 2t\cdot 4)=e^{t\lambda^2}$. Summing over all $2nT$ signed variables and applying Jensen gives $e^{\lambda\E\Delta}\le 2nTe^{T\lambda^2}$; choosing $\lambda=\sqrt{\log(2nT)/T}$ proves $\E\Delta\le2\sqrt{T\log(2nT)}\le2\sqrt{TL}$.
+
+Nonexpansiveness of $\max$ and $\min$ gives the bounds on $U_i$ and $u_t$. With $m=\min\{u_t,u_t'\}$ and $u\in\{u_t,u_t'\}$, $0\le u-m\le\Delta$ yields $(a+u)/(a+m)\le1+x$; multiplying by $\Delta/(a+u)=xf_t$ gives $\delta_t\le x(1+x)f_t$. Trivially $\delta_t\le x$, and integrating $1/(a+v)$ gives $|\ell_i(t)-\ell_i'(t)|\le|U_i(t)-U_i'(t)|/(a+\min\{U_i(t),U_i'(t)\})\le\delta_t$.
+\end{proof}
+
+\paragraph{Coupling an entire replacement.}
+Fix $c,c'$ in the next two lemmas; probabilities are over the shared internal randomness of the uncapped slow algorithms.
+\begin{lemma}\label{dsec:replacement}
+At a common replacement after time $t<T$, the probability of a race or acceptance-decision disagreement before common acceptance is at most $6q\delta_t$. Without such a disagreement, the accepted experts agree and $|Z-Z'|\le\delta_t$.
+\end{lemma}
+\begin{proof}
+Since $v\mapsto\max\{0,v-\theta\}$ is $1$-Lipschitz, $|\kappa_i-\kappa_i'|\le\delta_t$ and $|\log\omega_i-\log\omega_i'|\le q\delta_t$. Conditioning on $\tau_i=s$ and integrating gives
+\[
+ \Pr(I=I'=i)=\Bigl(\sum_j\max\{\omega_j/\omega_i,\omega_j'/\omega_i'\}\Bigr)^{-1}\ge e^{-2q\delta_t}\frac{\omega_i}{Z_\omega},
+\]
+so race disagreement has probability at most $1-e^{-2q\delta_t}\le2q\delta_t$.
+
+For acceptance, introduce auxiliary i.i.d.\ $\mathrm{Unif}(0,1)$ variables $\widetilde V_1,\ldots,\widetilde V_t$ shared only in this proof, and define $D_i=\max_{1\le r\le t}(a+U_i(r))\widetilde V_r^{-1/k}$, $z_i^{\mathrm{aux}}=\log(D_i/a)-\theta$, and $W_t^{\mathrm{aux}}=\max_{1\le r\le t}\widetilde V_r^{-1/k}$ (and primed analogues with the same $\widetilde V_r$). Then $F_i(z)=\Pr_{\widetilde V}(z_i^{\mathrm{aux}}\le z)$ on $\mathbb R$. Since $|D_i-D_i'|\le\Delta W_t^{\mathrm{aux}}$ and $\min\{D_i,D_i'\}\ge a+\min\{U_i(t),U_i'(t)\}$,
+\[
+ |z_i^{\mathrm{aux}}-z_i^{\mathrm{aux}\prime}|\le\delta_t W_t^{\mathrm{aux}}.
+\]
+For $w\ge1$, a union bound gives $\Pr(W_t^{\mathrm{aux}}>w)\le\min\{1,tw^{-k}\}$. The maximum is at least one almost surely. Splitting the tail integral at $t^{1/k}$ gives
+\[
+ \E W_t^{\mathrm{aux}}\le1+\int_1^{t^{1/k}}1\,dw+
+       \int_{t^{1/k}}^\infty tw^{-k}\,dw=\frac{k}{k-1}t^{1/k}.
+\]
+Since $k>176$ and $(\log T)/k<K/k\le50/441$, the right side is at most
+$(176/175)(1-50/441)^{-1}<6/5$, using $e^v\le(1-v)^{-1}$ for $0\le v<1$.
+Given $I=I'=i$, $\xi$ and $W$ are independent of the race, and the shared-$W$ acceptance decisions differ with conditional probability $|F_i(\kappa_i+\xi)-F_i'(\kappa_i'+\xi)|$. Expressing $F_i,F_i'$ via $\widetilde V$, applying the triangle inequality inside $\E_{\widetilde V}$, and integrating against the density $\le q$ of $\xi$ via Tonelli's theorem gives
+\[
+ \E_\xi|F_i(\kappa_i+\xi)-F_i'(\kappa_i'+\xi)|
+ \le q\,\E_{\widetilde V}|z_i^{\mathrm{aux}}-z_i^{\mathrm{aux}\prime}+\kappa_i'-\kappa_i|
+ \le q\delta_t(\E W_t^{\mathrm{aux}}+1)\le\frac{11}{5}q\delta_t.
+\]
+Hence a single proposal is bad (race or acceptance disagrees) with probability at most $(2+\frac{11}{5})q\delta_t=\frac{21}{5}q\delta_t$. Reaching proposal $\mu$ without an earlier bad proposal requires $\mu-1$ first-run rejections, of probability at most $(1-\beta)^{\mu-1}$; summing over $\mu\ge1$ using $\beta>7/10$ bounds the probability of any bad proposal before common acceptance by $\frac{21}{5\beta}q\delta_t\le6q\delta_t$. On common acceptance, shared $I,\xi$ give $|Z-Z'|=|\kappa_I-\kappa_I'|\le\delta_t$.
+\end{proof}
+
+\paragraph{The death-test charge.}
+\begin{lemma}\label{dsec:coupling}
+For fixed $c,c'$, the probability $P$ of any unequal death decision or bad proposal in the uncapped slow coupling satisfies $P\le J\Delta/a$. Consequently this also bounds disagreement of its action sequences.
+\end{lemma}
+\begin{proof}
+Stop the analysis at the first unequal death decision or bad proposal; write $P=P_d+P_r$ for first failure at a death test vs.\ replacement. Before failure, experts and replacement indices match, and a matched lifetime born at $t_0$ maintains $e_{t_0}:=|Z-Z'|\le\delta_{t_0}$ (with $e_0=0$ initially). Since $g(y)=\min\{1,e^{ky}\}$ obeys $|g(y)-g(y')|\le k|y-y'|\max\{g(y),g(y')\}$, the conditional death-test disagreement probability $\upsilon=|h-h'|$ at round $r$ satisfies
+\begin{equation}\label{dsec:death-local}
+ \upsilon\le k(\delta_r+e_{t_0})\max\{h,h'\}.
+\end{equation}
+Let $\iota_r$ indicate no failure before the test at $r$, and let $h_r,h_r'$ be the marginal hazards (measurable before fresh $V_r$). Then $\E h_r=d_r$ and $\E\sum_{r<T}\iota_r|h_r-h_r'|=P_d$. Using $\max\{h,h'\}\le h+|h-h'|$, $\delta_r\le x$, \eqref{dsec:local}, and Lemma~\ref{dsec:weighted}, the $\delta_r$ part of~\eqref{dsec:death-local} contributes at most
+\[
+ k\sum_{r<T}\delta_r d_r + kx\E\sum_{r<T}\iota_r|h_r-h_r'| \le kC_{\mathrm d}x(1+x)+kxP_d.
+\]
+For the inherited $e_{t_0}$ part, condition on $\mathcal F_{t_0}^+$ at a common birth at $t_0$: with $c,c'$ fixed, both hazard schedules $h_r(I,Z),h_r'(I,Z')$ for $r>t_0$ are fixed at birth, and future $V_r$ are fresh and shared. Let $\iota_{t_0,r}$ indicate that this lifetime is still current and no earlier failure occurred before test $r$, and put $Y_{t_0,r}=\dsecind_{\{V_r\le\max(h_r,h_r')\}}$. The first test with $Y_{t_0,r}=1$ ends the matched lifetime (killing both or causing first failure), so $\sum_{r>t_0}\iota_{t_0,r}Y_{t_0,r}=\dsecind_{\mathrm{End}_{t_0}}\le1$. Conditioning sequentially before each $V_r$ gives the stopped lifetime compensator
+\begin{equation}\label{dsec:lifetime-compensator}
+ \E\Bigl[\sum_{r=t_0+1}^{T-1}\iota_{t_0,r}\max\{h_r,h_r'\}\,\Big|\,\mathcal F_{t_0}^+\Bigr]
+ =\Pr(\mathrm{End}_{t_0}\mid\mathcal F_{t_0}^+)\le 1.
+\end{equation}
+A common birth at $t_0\ge1$ requires a first-run death at $t_0$ (probability $\le d_{t_0}$), so multiplying~\eqref{dsec:lifetime-compensator} by $ke_{t_0}\le k\delta_{t_0}$ and summing over $t_0<T$ adds at most $k\sum_{t_0<T}\delta_{t_0}d_{t_0}\le kC_{\mathrm d}x(1+x)$, giving $P_d\le 2kC_{\mathrm d}x(1+x)+kxP_d$. Likewise, Lemma~\ref{dsec:replacement} yields $P_r\le 6q\sum_{t_0<T}\delta_{t_0}d_{t_0}\le 6qC_{\mathrm d}x(1+x)$.
+
+Put $J_\star=(2k+6q)C_{\mathrm d}$, so $J=J_\star+k+1$, and $P\le J_\star x(1+x)+kxP$. If $x\ge1/J$ then $P\le1\le Jx$; if $0\le x<1/J$ then $kx<1$ and $x(J_\star+Jk)\le J_\star/J+k\le 1+k=J-J_\star$, i.e.\ $J_\star(1+x)\le J(1-kx)$, so $P\le J_\star x(1+x)/(1-kx)\le Jx$.
+\end{proof}
+
+\paragraph{Replication and the proposal cap.}
+Averaging Lemma~\ref{dsec:coupling} over $c,c'$ via Lemma~\ref{dsec:concentration} and retaining the independent shared branch coin gives
+\begin{equation}\label{dsec:slow-average}
+ (1-\gamma)\E P\le(1-\gamma)\frac{2J\sqrt{TL}}{a}=\frac{20}{61}\rho.
+\end{equation}
+For each fixed cost sequence, any of the at most $T-1$ replacements rejects $m_{\mathrm{cap}}$ times with conditional probability at most $(1-\beta)^{m_{\mathrm{cap}}}\le(3/10)^{m_{\mathrm{cap}}}$, so
+\begin{equation}\label{dsec:cap}
+ \Pr(\mathrm{cap}\mid c)\le T2^{-m_{\mathrm{cap}}}\le\frac{\rho}{8192T}.
+\end{equation}
+Coupling capped and uncapped runs until a cap event, charging the entire fast branch $\gamma=403\rho/600$, and adding~\eqref{dsec:slow-average} plus two cap events gives~\eqref{eq:headline-failure} (and $\frac{403}{600}+\frac{20}{61}+\frac{1}{4096}<1$).
+
+\paragraph{Potential, deterministic-sequence regret, and the constant $110$.}
+Fix $c$, set $G=\min_iC_i(T)-M_T$, $\Phi(U)=\bigl(\sum_i(a+U_i)^{1-q}\bigr)^{-1/(q-1)}$, and $A=\mathcal D(1+1/a)^q n^{1/(q-1)}\ge1$. By~\eqref{dsec:epsilon}--\eqref{dsec:q-over-a} and $\log n/(q-1)=\rho/3$,
+\[
+ \log A\le q\theta-\log(1-\varepsilon)+q/a+\frac{\log n}{q-1}
+ \le\Bigl(\frac23+\frac1{234}+\frac1{3000}\Bigr)\rho<\frac{403}{600}\rho=\gamma,
+\]
+so $(1-\gamma)A\le(1-\gamma)e^\gamma\le1$. Differentiating gives $\partial_i\Phi=\Phi^q(a+U_i)^{-q}=p_i(U)\sum_j\partial_j\Phi$, and the power-mean inequality gives $\sum_j\partial_j\Phi\ge n^{-1/(q-1)}$. For $d\in[0,1]^n$ and $v\in[0,1]$, $p_i(U+vd)\ge(1+1/a)^{-q}p_i(U)$. Integrating $\nabla\Phi$ along $\Delta U(t)=U(t)-U(t-1)\in[0,1]^n$ and using $Q_{t-1}\le\mathcal D p(U(t-1))$, $\Phi(U)\le a+\min_iU_i$, and $\Phi(0)=an^{-1/(q-1)}$ yields
+\[
+ \sum_{t=1}^T Q_{t-1}\cdot\Delta U(t)
+ \le A\{\Phi(U(T))-\Phi(0)\}
+ \le A\min_i U_i(T)+aA(1-n^{-1/(q-1)}).
+\]
+Decomposing $c_t=\Delta U(t)-\Delta E(t)+m_t\mathbf 1$, summation by parts with $E(0)=0$, $Q_{T-1}\cdot E(T)\ge0$, $E_i(t)\in[0,H]$, and Lemma~\ref{dsec:weighted} gives
+\[
+\begin{aligned}
+ -\sum_{t=1}^T Q_{t-1}\cdot\Delta E(t)
+ &=-Q_{T-1}\cdot E(T)+\sum_{t<T}(Q_t-Q_{t-1})\cdot E(t)
+ \\ &\le\frac H2\sum_{t<T}\|Q_t-Q_{t-1}\|_1\le H\E N_{\mathrm{death}}.
+\end{aligned}
+\]
+Using $G\ge-H$ and $\min_i U_i(T)\le G+H$, uncapped slow regret is at most $(A-1)G+aA(1-n^{-1/(q-1)})+(A+\E N_{\mathrm{death}})H$, while fast regret is at most $-G+\eta T/8$ (Lemma~\ref{dprime:tracking}). In the mixture, the coefficient of $G$ is $c_*=(1-\gamma)A-1\in[-\gamma,0]$, so $c_*G\le-c_*H$ and the combined $H$-coefficient is $(1-\gamma)(A+\E N_{\mathrm{death}})-c_*=1+(1-\gamma)\E N_{\mathrm{death}}\le 1+(1-\gamma)qK$. Since $(1-\gamma)aA(1-n^{-1/(q-1)})\le a(1-e^{-\rho/3})\le a\rho/3$, and~\eqref{dsec:cap} adds at most $T\Pr(\mathrm{cap}\mid c)\le\rho/8192$ to expected regret, $R_T(c)$ obeys
+\begin{equation}\label{dsec:regret-intermediate}
+ R_T(c)\le\frac{a\rho}{3}+[1+(1-\gamma)qK]H+\frac{\gamma\sqrt{TL}}{8}+\frac{\rho}{8192}.
+\end{equation}
+
+To extract the constant $110$, note that $2C_{\mathrm d}+1=2(3+\rho)\log(n)/\rho+3-2\log(1-\varepsilon)$ and $3+1/117<8\log2\le2(3+\rho)\log(2)/\rho$. Hence $2C_{\mathrm d}+1\le 2(3+\rho)b/\rho$. Using $J\le(k+3q)(2C_{\mathrm d}+1)+1$, $k=3q\Lambda/\rho$, and $q\le 3b/\rho$ gives
+\[
+ \frac{a\rho}{3\mathcal E}=\frac{61}{30}(1-\gamma)\frac{J\rho^3}{b^2\Lambda}
+ \le\frac{61}{10}(1-\gamma)(3+\rho)\Bigl(6+\frac{6\rho}{\Lambda}\Bigr)+\frac{61(1-\gamma)\rho^3}{30b^2\Lambda}.
+\]
+With $\gamma=403\rho/600$ and $\Lambda\ge98/5$, $(1-\gamma)(3+\rho)\le3-\rho$ and $(3-\rho)(6+15\rho/49)\le18-5\rho$. The remaining terms can be bounded individually. Divide by $\mathcal E$ and use $b>4/3$, $K/\Lambda\le50/49$, $H\le5\sqrt{TL}/4$ and $\sqrt{TL}>10000$. In order, the remainder from the offset, the two tracking terms, the fast-branch mix loss and the cap error are bounded by
+\[
+ \frac{183}{3136}\rho^3,\quad \frac{225}{6272}\rho^3,\quad
+ \frac{1125}{392}\rho^2,\quad\frac{1209}{501760}\rho^4,\quad
+ \frac{\rho^4}{10^9}.
+\]
+Their sum is less than $(2967/1000)\rho^2<3\rho^2$ since $0<\rho\le1$.
+Thus
+\[
+ \frac{R_T(c)}{\mathcal E}\le\frac{61}{10}(18-5\rho)+3\rho^2=\frac{549}{5}-\frac{61}{2}\rho+3\rho^2<109.8<110.
+\]
+Combined with $\Reg_T\le T$ and the trivial branch, this proves~\eqref{eq:headline-regret}. Replacing $\Lambda$ by $K$ also holds globally: for $K\le20$ the trivial-branch endpoint argument already exceeds $T$, and for $K>20$, $\Lambda\le K$.
+
+\paragraph{Resources.}
+Storing the $nT$ historical values $\ell_i(t)$ uses $O(nT)$ memory (indexed random blocks are generated on demand and discarded in $O(n)$ space). Each baseline update and fast-branch draw takes $O(n)$ time; a proposal at round $t$ takes $O(n+t)$ time ($O(n)$ for shifts and race, $O(t)$ for $F_I(Z)$). By Lemmas~\ref{dsec:survival} and~\ref{dsec:weighted}, expected uncapped proposals are at most $\E N_{\mathrm{death}}/\beta\le\frac{10}{7}\min\{T,qK\}$, and capping only truncates work, yielding expected total work $O(nT+(n+T)\min\{T,qK\})=O(nT+TqK)$. Since $m_{\mathrm{cap}}\le 14\log_2(2T/\rho)$, worst-case per-round work is $O(n+m_{\mathrm{cap}}(n+T))=O((n+T)\log(2T/\rho))$. The trivial branch uses at most these resources.
+\endgroup

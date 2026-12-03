@@ -1,0 +1,25 @@
+\section{Proof of Theorem~\ref{thm:lb2}}\label{app:lb2}
+All expectations in the prior calculation include the shared seed, observations and indicated gap prior. The final witness has fixed gaps.
+
+\emph{Instance.} Take $m$ epochs of length $w$ and gaps $g=(g_1,\dots,g_m)$. In epoch $i$, $c_t(1)\sim\mathrm{Bern}(\frac12+g_i)$ and $c_t(2)\sim\mathrm{Bern}(\frac12)$, all independent; remaining rounds have zero costs. For each fixed $g$ this is an oblivious instance. For the analysis draw $g_i$ i.i.d.\ uniform on $[-\tau,\tau]$; some fixed $g$ attains at least the averaged regret, and replicability holds for every $g$.
+
+\emph{Regret identity.} Let $x_i$ be the fraction of epoch $i$ spent on expert 1, ${g_\Sigma}=\sum_ig_i$, $\chi _i=-\E[g_ix_i]$, and $Z=\sum_t(c_t(1)-c_t(2))$. The realized best fixed expert costs $\sum_tc_t(2)+\min(Z,0)$, and causality gives $\E[\sum_tc_t(I_t)-\sum_tc_t(2)]=w\sum_i\E[g_ix_i]$. Since $\E Z=0$, the expected realized regret is exactly $\bar R=-w\sum_i\chi _i+\frac12\E|Z|$, and conditional Jensen with $\E[Z\mid g]=w{g_\Sigma}$ gives
+\[\bar R\ \ge\ w\Big(\tfrac12\E|{g_\Sigma}|-\textstyle\sum_i\chi _i\Big).\]
+Writing $g_i=\sigma_iu_i$ with Rademacher $\sigma_i$, Khintchine's inequality with constant $1/\sqrt2$ and $(\sum_iu_i^2)^{1/2}\ge\sum_iu_i/\sqrt m$ give $\E|{g_\Sigma}|\ge\tau\sqrt m/(2\sqrt2)$.
+
+\emph{Within-epoch lemma.} Fix the seed and the history before an epoch; this leaves a deterministic causal rule $f$. Let $p_t(g)$ be the probability that $f$ plays expert 1 at the epoch's $t$-th round, $\delta(f)$ the probability that two independent samples of the epoch (with a common uniform gap) produce different action sequences, and $\chi (f)=-\E_g[g\,\bar p(g)]$ with $\bar p$ the average of $p_t$. Since $p_t$ depends on $t-1$ samples of expert 1, the standard score-function (Cauchy--Schwarz) bound, centred at $\frac12$ because the round-$t$ action indicator lies in $[0,1]$, gives $|p_t'(g)|\le\frac12\sqrt{w/(\frac14-g^2)}\le\frac2{\sqrt3}\sqrt w=:{D_{\mathrm{sc}}}$, since $\frac14-g^2\ge\frac3{16}$ for $|g|\le\tau<\frac14$. If $p_t\le\frac34$ everywhere (or $\ge\frac14$ everywhere, using $\E g=0$), then $\chi _t:=-\E_g[g\,p_t(g)]$ satisfies $\chi _t\le2\tau\delta_t$ with $\delta_t=\E_g[2p_t(1-p_t)]\le\delta(f)$. Otherwise $p_t\in[\frac14,\frac34]$ on an interval of length at least $1/(2{D_{\mathrm{sc}}})$, so $\delta_t\ge3/(32\tau {D_{\mathrm{sc}}})$, while always $\chi _t\le\tau/4$. Averaging over $t$,
+\[
+\chi (f)\ \le\ \tau\,\psi (s)\,\delta(f),\qquad
+\psi (s)=\max\{2,\tfrac{16}{3\sqrt3}s\},\quad s=\tau\sqrt w.
+\]
+
+\emph{Phantom run.} Let $d_i$ be the probability that the two runs first disagree in epoch $i$; replicability gives $\sum_id_i\le\rho$. Condition on the seed and both histories $h,h'$ before an epoch in which the prefixes agree; the current gap is still uniform and independent. Given also the common current gap, draw three independent epoch samples $X,Y,W$. Averaging over that gap, $\Pr[f_h(X)\ne f_h(W)]\le\Pr[f_h(X)\ne f_{h'}(Y)]+\Pr[f_{h'}(Y)\ne f_h(W)]$, so $\delta(f_h)\le2p_{\mathrm{split}}(h,h')$, where $p_{\mathrm{split}}(h,h')$ is the probability that the two real runs disagree in this epoch. On a prefix that has already split, the gain on the next epoch is at most $\tau/4$. Hence
+\[
+\textstyle\sum_i\chi _i\ \le\ 2\tau \psi (s)\sum_id_i
++\tfrac\tau4\sum_i\Pr[\text{disagreement before epoch }i]
+\ \le\ 2\rho\tau \psi (s)+\rho m\tau/4.
+\]
+
+\emph{Parameters.} Let $m_*=\min\{(16\rho^2)^{-1},16\rho\sqrt T\}\ge16$, $m=\lfloor m_*\rfloor$, $w=\lfloor T/m\rfloor$, $s=\sqrt m/(125\rho)$ and $\tau=s/\sqrt w<\frac14$; then $T'=mw\ge T-m\ge\frac{15}{16}T$, since $m\le(16\rho^2)^{-1}\le T/16$, and $\tau^2\le2m^2/(125^2\rho^2T)\le\frac{512}{15625}$ from $w\ge T/(2m)$ and $m\le16\rho\sqrt T$. Combining,
+\[\bar R\ \ge\ s\sqrt{T'}\Big[\tfrac1{4\sqrt2}-\tfrac{\rho\sqrt m}4-\tfrac{2\rho \psi (s)}{\sqrt m}\Big],\]
+with $\rho\sqrt m/4\le\frac1{16}$ and $2\rho \psi (s)/\sqrt m\le\frac3{50}$. The bracket exceeds $0.0542$ and $m\ge\frac{15}{16}m_*$, so substituting $s$ and $m_*$ gives $\bar R\ge10^{-4}\min\{\sqrt T/\rho^2,\,T^{3/4}/\sqrt\rho\}$.\hfill$\square$

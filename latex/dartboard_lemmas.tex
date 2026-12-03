@@ -1,0 +1,59 @@
+\section{Blocked shrinking dartboard: auxiliary proofs}\label{app:bsd}
+Algorithm BSD and the notation $b_j$, $\lambda_j$, $S_j$ (with $S_0=0$), $t_j$, $p(S)$, $A_j$, $V_j$ and $\tau_{j,i}$ are defined in Section~\ref{sec:lower}.
+
+Lemmas~\ref{lem:race} and~\ref{lem:gibbs} are stated in Section~\ref{sec:lower}.
+
+\subsection{Proofs of Lemmas~\ref{lem:race} and~\ref{lem:gibbs}}\label{app:proof}
+The shared-race bound is a standard correlated-sampling fact \citep{bavarian2016}. We include proofs for completeness.
+\paragraph{Proof of Lemma~\ref{lem:race}.}
+\emph{Marginal.} The variables $\tau_i/p_i$ are independent with $\tau_i/p_i\sim\mathrm{Exp}(p_i)$ for $p_i>0$ (a zero mass never wins), so the minimizer is $i$ with probability $p_i/\sum_jp_j=p_i$.
+\emph{Agreement on a fixed $i$.} For $p_ip'_i>0$ put $m_j=\max(p_j/p_i,\,p'_j/p'_i)$, so $m_i=1$. Both races choose $i$ iff $\tau_j>\tau_im_j$ for all $j\ne i$. Conditioning on $\tau_i=x$,
+\[\Pr[\text{both choose } i]=\int_0^\infty e^{-x}\prod_{j\ne i}e^{-xm_j}\,dx=\frac1{\sum_jm_j}.\]
+\emph{Summing over $i$.} With $a_i=\min(p_i,p'_i)$ we have $m_j\le\max(p_j,p'_j)/a_i$. Since $\sum_j\max(p_j,p'_j)=1+d$, this gives $\Pr[\text{both choose } i]\ge a_i/(1+d)$. Summing, the agreement probability is at least $\sum_ia_i/(1+d)=(1-d)/(1+d)$. If $a_i=0$, the corresponding term is trivially nonnegative.\hfill$\square$
+
+\paragraph{Proof of Lemma~\ref{lem:gibbs}.}
+\emph{Centering.} Let $\mu=\E C(t)$, $X=C(t)-\mu$, and $\bar p\propto e^{-\eta\mu}$. Then
+\[\KL(\bar p\,\|\,p(C(t)))=\eta\textstyle\sum_i\bar p_iX_i+\log\sum_i\bar p_ie^{-\eta X_i}.\]
+\emph{Bounding the divergence.} Each coordinate $X_i$ sums $t$ independent centered variables of range length one. Hoeffding's lemma gives $\E e^{-\eta X_i}\le e^{\eta^2t/8}$. The linear term has mean zero. Jensen's inequality for the logarithm yields $\E\KL(\bar p\|p(C(t)))\le\eta^2t/8$.
+\emph{Total variation.} Pinsker's inequality and Cauchy--Schwarz give $\E\dtv(\bar p,p(C(t)))\le\sqrt{\E\KL(\bar p\|p(C(t)))/2}\le\eta\sqrt t/4$. Apply the same bound to $C'(t)$ and use the triangle inequality. The argument allows dependence across experts.\hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:main}}\label{sec:bsd-proof}
+If $B=T$ the shared initial action gives exact replication. The marginal and regret calculations below hold for all $B$, including this case. We need the boundary calculation only when $B<T$.
+
+\emph{Marginals.} Fix any cost sequence. We claim $\Pr[A_j=i]=p_j(i)$, where $p_j:=p(S_{j-1})$. Suppose it holds for $j$. Put $r_i=e^{-\eta\lambda_j(i)}$ and $z=\sum_ip_j(i)r_i$. Then
+\[\Pr[A_{j+1}=i]=p_j(i)r_i+(1-z)p_{j+1}(i)=p_{j+1}(i),\]
+because $p_j(i)r_i=z\,p_{j+1}(i)$. The base case is $A_1\sim$ uniform $=p(0)$.
+
+\emph{Regret.} By the marginals, the expected cost equals $\sum_j\langle p_j,\lambda_j\rangle$, the cost of Hedge on block losses $\lambda_j\in[0,b_j]^n$. Hoeffding's lemma gives $\log\sum_ip_j(i)e^{-\eta\lambda_j(i)}\le-\eta\langle p_j,\lambda_j\rangle+\eta^2b_j^2/8$. Telescoping the log-partition function,
+\[
+\E_R\Big[\sum_tc_t(I_t)\Big]-\min_i\sum_tc_t(i)\le\frac{\log n}\eta+\frac\eta8\sum_jb_j^2
+\le\frac{\log n}\eta+\frac{\eta BT}8.
+\]
+With the stated parameters, $\log n/\eta=2\log n\,T^{3/4}/\sqrt\rho$. Since $B\le\sqrt T/\rho+1$, we get $\eta BT/8\le T^{3/4}/(16\sqrt\rho)+\sqrt\rho\,T^{1/4}/16\le T^{3/4}/(8\sqrt\rho)$.
+
+\emph{Replicability: setup.} Couple the two runs through the shared seed. Let $F_j$ be the event that the runs agree through the choice of $A_j$; they agree at $A_1$ by construction. On $F_j$ both play the same expert $i$ in block $j$. Block-$j$ costs are independent of everything determined before block $j$, so conditionally on that past,
+\[\E\big|\lambda_j(i)-\lambda'_j(i)\big|\le\sqrt{\mathrm{Var}(\lambda_j(i)-\lambda'_j(i))}\le\sqrt{b_j/2},\]
+because each per-round difference has variance at most $2\cdot\frac14$.
+
+\emph{Replicability: one block.} The runs' next choices can differ only in two ways.
+\begin{itemize}
+\item[(a)] The shared $V_j$ falls between $r=e^{-\eta\lambda_j(i)}$ and $r'=e^{-\eta\lambda'_j(i)}$. This has probability $|r-r'|\le\eta|\lambda_j(i)-\lambda'_j(i)|$.
+\item[(b)] Both resample and the races disagree. Given the costs, both resample with probability at most $1-\max(r,r')\le1-e^{-\eta b_j}\le\eta b_j$, a deterministic bound. The race variables $\tau_{j,\cdot}$ are independent of $V_j$ and of the costs, so by Lemma~\ref{lem:race} the conditional disagreement probability is at most $2\,\dtv(p(S_j),p(S'_j))$.
+\end{itemize}
+\emph{Replicability: union bound.} Dropping the indicator of $F_j$ in (b) and using Lemma~\ref{lem:gibbs} with $t=t_j$,
+\[\Pr[F_j\setminus F_{j+1}]\le\eta\sqrt{b_j/2}+\eta b_j\cdot\eta\sqrt{t_j}.\]
+Only the first $\lceil T/B\rceil-1\le T/B$ transitions matter, each following a full block of length $B$ and with $t_j<T$. Summing over them,
+\[
+\Pr[\exists t: I_t\ne I'_t]\le\frac{\eta T}{\sqrt{2B}}+\eta^2T^{3/2}
+\le\frac{\rho}{2\sqrt2}+\frac\rho4<\rho,
+\]
+using $\sqrt B\ge T^{1/4}\rho^{-1/2}$ and $\eta^2T^{3/2}=\rho/4$. The proved failure bound is $(1/(2\sqrt2)+1/4)\rho\approx0.604\rho$.\hfill$\square$
+
+\subsection{A limit of this proof technique}
+
+\paragraph{The $3/4$ barrier for this proof technique.}
+\emph{Setup.} For block lengths $b_j$ with $\sum_jb_j=T$, write $A=\sum_j\sqrt{b_j}$ and $V=\sum_jb_j^2$.
+\emph{H\"older.} H\"older's inequality gives $T\le A^{2/3}V^{1/3}$, i.e.\ $A^2V\ge T^3$.
+\emph{Consequence.} If one imposes the retention certificate over all blocks, it requires $\eta A\lesssim\rho$, hence $V\gtrsim\eta^2T^3/\rho^2$, and then $\log n/\eta+\eta V\gtrsim(\log n)^{3/4}T^{3/4}/\sqrt\rho$. Independently, the sufficient resampling certificate $\eta^2T^{3/2}\lesssim\rho$ forces $\eta\lesssim\sqrt\rho\,T^{-3/4}$ and hence $\log n/\eta\gtrsim\log n\,T^{3/4}/\sqrt\rho$ by itself.
+This bounds only this certificate, not the true regret of any algorithm.
+

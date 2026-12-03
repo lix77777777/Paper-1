@@ -1,0 +1,39 @@
+\section{Scoped Obstructions}
+\label{sec:lim}
+The following results delimit specific analyses and instance families. Their scopes are essential: they do not establish that $\rho^{-3}$ or $\log^2 n$ is optimal for all adversarially replicable algorithms, and no main-text theorem depends on them. The derivations follow in Appendices~\ref{app:budget}--\ref{app:coordinate}. Claims qualified as unproved are used only conditionally.
+
+\subsection{A lower bound under explicit parameter budgets}
+Let $n=2$, $\mathcal B_T=\sqrt T\log^{5/2}(4T)$, $T\ge1$, and $0<\rho\le1/2$. Suppose a shared time-zero coin selects slow branch $j$ with weight $w_j$ ($\sum_jw_j=1-\gamma$, $0<\gamma<\rho$) or arbitrary other branches of weight $\gamma$, where each slow branch has $a_j>0$, $q_j>1$, deterministic statistics $U_i^j(0)=0$ with increments in $[0,1]$, initializes at time zero with probabilities proportional to $(a_j+U_i^j(0))^{-q_j}$, holds the sampled expert until the next refresh, and then samples with probabilities proportional to $(a_j+U_i^j)^{-q_j}$ on a schedule independent of the action draws, and admits $\theta_j>0$ with
+\[
+ d_j=q_j\theta_j+\frac{\log2}{q_j-1},\qquad
+ f_j=\frac{200\mathcal B_T}{a_j\theta_j^{3/2}},\qquad
+ \sum_j w_jd_j\le\gamma,\qquad
+ \sum_j w_jf_j\le\rho-\gamma.
+\]
+Then on $c_t=(0,1)$ the regret is at least $\frac{1}{16}\min\{T,\mathcal B_T/\rho^3\}$ (Appendix~\ref{app:budget}). Weighted Markov inequalities force $a_j/q_j\ge\mathcal B_T/\rho^3$ on at least half the slow weight, inducing slow-start regret without using replicability; Theorems~\ref{thm:sqrt} and~\ref{thm:sqrt3} satisfy these budgets.
+
+The budgets are not forced by replicability for an arbitrary representation: an exact reparameterization $(V_i,\Theta)$ preserves every action and refresh time while making nominal charges arbitrarily large (Appendix~\ref{app:reparam}). Moreover, on $c_t=(0,1)$ the branch-free remark below lies outside the budgets and, if that unproved remark holds, would beat the class bound when $\rho<0.00449$ and $\sqrt T>49600\log^{5/2}(4T)/\rho$.
+
+\subsection{Why stable-instance, restart, and natural-prior routes do not close the gap}
+\label{sec:restart-routes}
+\paragraph{Branch-free remark and detection.}
+For the per-round means $\mu_t(i)=\E c_t(i)$, let $V=\min_i\sum_t\mu_t(i)-\sum_t\min_i\mu_t(i)$. For a two-expert variant without a branch coin, the estimate $\E_cR_T(c)\le 5V+3100\sqrt T\log^{5/2}(4T)/\rho$ is unproved; it would give a $\rho^{-1}$ dependence at $V=0$. With one observation per round and $T\ge16$, even an unrestricted test of $V=0$ against $V\ge T/4$ has worst-case error at least $3/7$. The null is a mixture of point masses with at least three quarters of the weight on $V\ge T/4$ (Appendix~\ref{app:detection}).
+
+\paragraph{Switching, restarting, and sampling.}
+For a hard switch budget $S_{\mathrm{sw}}\ge1$ in the low-switching regime $S_{\mathrm{sw}}=O(\sqrt{T\log n})$, \citet[Theorem~13]{altschuler2018} give an expected-regret lower bound of order $\min\{T,\,T\log n/S_{\mathrm{sw}}\}$. At fixed $n,\rho$, near-square-root regret thus precludes a hard polylogarithmic budget on the whole learner. A budget on slow-branch refreshes alone gives no such obstruction.
+Appendix~\ref{app:restarts} gives the following limits on restarting and sampling.
+(i)~fresh copies of the branch-free power-weight sampler in $m_{\mathrm{ep}}$ equal public epochs with tolerances summing to $\le\rho$ incur slow-start regret $\ge\frac{1}{2(1+e)}\min\{T,256\sqrt T m_{\mathrm{ep}}^{3/2}\log^{5/2}(4T/m_{\mathrm{ep}})/\rho\}$ on $c_t=(0,1)$;
+(ii)~for adaptive partitions, the proposed regret certificate is at least $T/4$ on alternating constant blocks for $T\ge2^{32}$, $0<\rho\le1$, even after the static-comparator correction. Its use as an upper bound requires a separate, unproved conditional prefix estimate;
+(iii)~ordinary correlated sampling of cumulative Gibbs marginals retains single-decision sensitivity $\ge\eta\sqrt t/20$ when $\eta\sqrt t\le1/4$; and
+(iv)~a smoothed first-passage threshold on $[1,T-1]$ can give unequal restart times with probability $1/2$ even when statistics differ by at most $1$. None of these bounds excludes checkpointing, fresh hazards, or unequal internal schedules yielding equal actions.
+
+\paragraph{Limits of natural hard priors.}
+The independent uniform-gap epoch priors of Theorem~\ref{thm:lb2} admit a globally replicable learner (using dyadic threshold checkpoints for few epochs and a probability-$\rho$ fair-tie-breaking tracker for many epochs) with averaged regret $<310\sqrt T/\rho^2$ (Appendix~\ref{app:uniform-gap}). Thus these priors, for a suitable choice of their parameters, have optimal Bayes regret $\Theta(\sqrt T/\rho^2)$ for $T^{-1/6}\le\rho\le0.06$ and cannot prove $\omega(\sqrt T/\rho^2)$; the claim is not that every choice of prior parameters has a matching lower bound, and other priors remain open.
+
+\subsection{The expert logarithm and computational scope}
+\paragraph{Potential, unblocked retention, and coordinate-embedding ceiling.}
+Unproved calculations indicate that slack cancellation in our power potential forces $q-1\ge\log n/(2\rho)$ in the certificate, and that unblocked shrinking dartboard with fixed $\eta$, $T\ge2$, $0<\rho\le1/64$ forces $\eta\le16\rho/(T-1)$ and regret $>T/3$ on $c_t=(0,1)$ (both specific to those rules).
+For $n=2^d$ experts indexed by $b\in\{\pm1\}^d$, any fixed public schedule $j(t)$ using each coordinate $T_j\ge1$ times, and independent $X_t\in[-1,1]$ with $\E X_t=p_{j(t)}$ and $c_t(b)=(1-b_{j(t)}X_t)/2$, a globally replicable dyadic-checkpoint learner achieves regret at most $\min\{T,\,17\sqrt T\,d^{3/2}/\rho\}$ (Appendix~\ref{app:coordinate}). This ceiling covers lower bounds whose witness instances and hypotheses lie entirely in this fixed-schedule family, so such arguments cannot prove that $\log^2 n$ is necessary.
+
+\paragraph{Computational and empirical scope.}
+Theorem~\ref{thm:headline} charges unit cost for real arithmetic, exponentials, logarithms, random draws and indexed tape reads. It uses $O(nT)$ memory and averages regret over the branch coin. Finite precision and bit complexity remain open. The near-square-root guarantees are vacuous at feasible simulation horizons, so we report no simulations of those algorithms.

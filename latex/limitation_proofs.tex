@@ -1,0 +1,266 @@
+\section{Proof of the parameter-budgeted class bound}\label{app:budget}
+Consider the two-expert class with $n=2$, $T\ge1$, $0<\rho\le1/2$, $\mathcal B_T=\sqrt T\log^{5/2}(4T)$, $0<\gamma<\rho$, and the structural assumptions and explicit budgets in Appendix~\ref{sec:lim}. The auxiliary $\theta_j$ only needs to exist; it need not govern the refresh rule. No replicability assumption is used in this proof.
+
+On $c_t=(0,1)$, condition on a slow branch's refresh schedule. If its latest sampling time is $s<t$, then $0\le U_i^j(s)\le s$, so its probability of choosing expert $2$ is at least
+\[
+\frac1{1+(1+(t-1)/a_j)^{q_j}}
+\ge\frac1{1+\exp(q_j(t-1)/a_j)}.
+\]
+Write $b=a_j/q_j$ and $\varphi(x)=1/(1+e^{x/b})$. Comparing the sum with the integral of this decreasing function gives
+\[
+R_j\ge\sum_{t=1}^T\varphi(t-1)
+\ge\int_0^T\varphi(x)\,dx
+\ge\frac1{1+e}\min\{T,a_j/q_j\}.
+\]
+Every other branch has nonnegative regret on this instance, since the best expert has zero cost.
+
+Put $M=1-\gamma\ge1/2$. Weighted Markov inequalities applied to the two budgets show that the branches satisfying both
+\[
+f_j\le\frac{4(\rho-\gamma)}M,\qquad d_j\le\frac{4\gamma}M
+\]
+have total weight at least $M/2$. Moreover,
+\[
+q_j\theta_j^{3/2}
+=\frac{(q_j\theta_j)^{3/2}}{\sqrt{q_j}}
+\le\frac{d_j^2}{\sqrt{\log2}},
+\]
+because $d_j\ge q_j\theta_j$ and $d_j\ge(\log2)/q_j$. Thus on this weight,
+\[
+\frac{a_j}{q_j}
+\ge\frac{200\sqrt{\log2}\,\mathcal B_T}{f_jd_j^2}
+\ge\frac{200\sqrt{\log2}\,M^3\mathcal B_T}{64(\rho-\gamma)\gamma^2}
+\ge\frac{\mathcal B_T}{\rho^3}.
+\]
+The last step uses $(\rho-\gamma)\gamma^2\le4\rho^3/27$ and $M\ge1/2$. Summing the slow-start lower bound on these branches gives
+\[
+R_T(c)\ge\frac{M}{2(1+e)}\min\{T,\mathcal B_T/\rho^3\}
+\ge\frac1{16}\min\{T,\mathcal B_T/\rho^3\},
+\]
+since $M/(2(1+e))\ge1/(4(1+e))>1/16$. Only branches carrying at least half the slow weight are forced to have large $a_j/q_j$; it is not asserted for every branch.
+
+For the algorithms of Theorems~\ref{thm:sqrt} and~\ref{thm:sqrt3}, $q=1+64/\rho$, $\theta=\rho/(64q)$, and $\gamma=\rho/2$ give
+\[
+d=(1+\log2)\rho/64<\rho/32.
+\]
+For Theorem~\ref{thm:sqrt3}, $f=25\rho/128$; the larger offset of Theorem~\ref{thm:sqrt} gives $f\le25\rho\sqrt\theta/128\le25\rho/128$. Both budgets therefore hold. The result concerns these parameter choices, not all lazy power-weight learners.
+
+\section{Exact reparameterization and the scope of the budgets}\label{app:reparam}
+In this appendix $K=\log(4T)$ as in the two-expert variants. This reparameterization disproves necessity of the budgets for an arbitrary given representation, not necessity of the existence of some admissible representation.
+
+Fix $(a,q,\theta,U)$, choose $Q>1$, put $r=q/Q$, and define
+\[
+V_i(t)=b\left[\left(1+\frac{U_i(t)}a\right)^r-1\right],
+\qquad \Theta=r\theta,\qquad
+H_r=\max\{1,(1+T/a)^{r-1}\}.
+\]
+Whenever $0<b\le a/(rH_r)$, the statistics start at zero and have increments in $[0,1]$, since on $[0,T]$
+\[
+0\le\frac{d}{du}\left[b((1+u/a)^r-1)\right]
+=\frac{br}{a}(1+u/a)^{r-1}\le1.
+\]
+The weights satisfy the exact identity
+\[
+(b+V_i)^{-Q}=b^{-Q}(1+U_i/a)^{-q}.
+\]
+Normalization therefore gives identical action probabilities. Also
+\[
+\log\frac{b+V_i(t)}{b+V_i(s)}
+=r\log\frac{a+U_i(t)}{a+U_i(s)},
+\]
+so $\widetilde g_t=rg_t$ and $\widetilde g_t/\Theta=g_t/\theta$. The refresh hazard $\min\{1,\exp(2K(g/\theta-1))\}$ of Theorems~\ref{thm:sqrt} and~\ref{thm:sqrt3} and shared inverse-CDF draws consequently give identical refreshes and actions by induction, for every cost sequence and tape.
+
+Given $D,F>0$, choose
+\[
+Q=1+\frac{\log2}{D},\qquad
+b=\min\left\{\frac{a}{rH_r},\frac{200\mathcal B_T}{F\Theta^{3/2}}\right\}.
+\]
+Then
+\[
+\widetilde d=q\theta+D>D,\qquad
+\widetilde f=\frac{200\mathcal B_T}{b\Theta^{3/2}}\ge F.
+\]
+The lower bound $\widetilde d\ge\log2/(Q-1)=D$ holds for every choice of the auxiliary $\Theta>0$. Thus a violation through this term survives choosing another auxiliary refresh scale. Applying the transformation to each branch can make both weighted charges arbitrarily large without changing the learner. The original representations of Theorems~\ref{thm:sqrt} and~\ref{thm:sqrt3} are still available and still satisfy the budgets. 
+
+There is also a simpler scaling: $(a,U)\mapsto(\lambda a,\lambda U)$, $0<\lambda\le1$, preserves the full algorithm and replaces $f$ by $f/\lambda$. Actual fluctuations scale too, whereas the nominal budget does not account for that reduction.
+
+On $c_t=(0,1)$ the unproved branch-free bound in Appendix~\ref{sec:restart-routes} would give $R_T(c)\le3100\mathcal B_T/\rho$. The proposed parameters lie outside these budgets. If the bound holds, it improves on the class lower bound for this instance when $\rho<0.00449$ and $\sqrt T>49600\log^{5/2}(4T)/\rho$. This is an instance-specific comparison; on general laws the conjectured bound also contains the additive term $5V$.
+
+\section{The detection obstruction}\label{app:detection}
+We prove the detection obstruction using one observed cost vector per round. Under the null, $c_t=(X_t,1-X_t)$ with independent fair Bernoulli $X_t$; then $\mu_t=(1/2,1/2)$ and $V=0$. For each deterministic $z\in\{0,1\}^T$, use the point-mass laws $c_t=(z_t,1-z_t)$. On this point mass,
+\[
+V(z)=\min\left\{\sum_tz_t,T-\sum_tz_t\right\}.
+\]
+Averaging these point masses over independent fair $z_t$ gives exactly the null observation law. Randomness in a test, shared or private, is independent of these data and does not change this equality of laws.
+
+If $S_z=\sum_tz_t$, then $V(z)=T/2-|S_z-T/2|$. Chebyshev's inequality gives
+\[
+\Pr(V(z)<T/4)\le\frac{T/4}{(T/4)^2}=4/T\le1/4
+\qquad(T\ge16).
+\]
+Let $\alpha$ be the null error, $\beta$ the worst alternative error over $V(z)\ge T/4$, and $q=\Pr(V(z)\ge T/4)\ge3/4$. Equality of the mixture observation laws gives $\alpha\ge q(1-\beta)$. Therefore $e=\max\{\alpha,\beta\}$ satisfies $e\ge(3/4)(1-e)$ and hence $e\ge3/7$. Replicability is not used. The argument does not apply to a model supplying multiple independent observations per round.
+
+\section{Restart and sampling obstructions}\label{app:restarts}
+For fixed restarts we examine the additive certificate from the conjectured bound in Appendix~\ref{sec:restart-routes}. For adaptive partitions we specify a separate prefix assumption below. No theorem of this paper depends on these calculations. The hard switch-budget bound in Appendix~\ref{sec:restart-routes} is due to \citet{altschuler2018}.
+
+\subsection{Correlated Gibbs draws retain cumulative sensitivity}
+Write $d_t=\sum_{s\le t}(c_s(1)-c_s(2))$ and $p(d)=1/(1+e^{\eta d})$. Any shared-randomness coupling preserving the Bernoulli marginals obeys
+\[
+\Pr(I\ne I'\mid c,c')\ge|p(d_t)-p(d_t')|.
+\]
+On independent fair-coin costs $c_s=(X_s,1-X_s)$, put $Z=d_t-d_t'$. Then $\E Z^2=2t$ and $\E Z^4\le12t^2$, so H\"older gives $\E|Z|\ge\sqrt{2t/3}$. For $E=\{|d_t|,|d_t'|\le4\sqrt t\}$, Chebyshev and Cauchy--Schwarz give
+\[
+\Pr(E^c)\le1/8,\qquad
+\E[|Z|\mathbf1_E]\ge(\sqrt{2/3}-1/2)\sqrt t.
+\]
+When $\eta\sqrt t\le1/4$, the logistic derivative on this event has magnitude at least $\eta/6$. Hence
+\[
+\E|p(d_t)-p(d_t')|\ge\eta\sqrt t/20.
+\]
+This is a lower bound for one decision, not the total failure probability. It refutes an unconditional block-noise sensitivity bound for these cumulative marginals, not more structured first-disagreement analyses.
+
+\subsection{First-passage smoothing need not replicate a restart time}
+Let $T\ge3$, $c_1=(0,Z)$ for a fair Bernoulli $Z$, and $c_t=(0,1)$ thereafter. The cumulative excess is $X_t=Z+t-1$. For any shared independent threshold $H$ supported on $[1,T-1]$,
+\[
+\tau=\min\{t:X_t\ge H\}=\lceil H\rceil+1-Z.
+\]
+Thus $\Pr(\tau\ne\tau')=1/2$ although $\sup_t|X_t-X_t'|\le1$. This applies to every smooth threshold density on that interval. More generally the failure is at least $\frac12\Pr(H\in[1,T-1])$. It limits this threshold-equality certificate, not every rule for preserving the action sequence.
+
+\subsection{Fixed restarts of the branch-free learner}
+Let $m_{\mathrm{ep}}\mid T$, put $w=T/m_{\mathrm{ep}}$, $K_w=\log(4w)$, and use fresh copies of the branch-free learner with tolerances $\varepsilon_e>0$ satisfying $\sum_e\varepsilon_e\le\rho$. The additive certificate sums to at least
+\[
+3100\sqrt w K_w^{5/2}\sum_e\varepsilon_e^{-1}
+\ge3100\sqrt T m_{\mathrm{ep}}^{3/2}K_w^{5/2}/\rho.
+\]
+Here we take each fresh copy to be a power-weight sampler with the structural sampling rule of Appendix~\ref{app:budget}. It starts uniformly, holds its expert between refreshes, draws from $(a_e+U)^{-q}$ at each refresh, and refreshes at times determined by the costs and by randomness independent of its action draws. On $c_t=(0,1)$, the structural inequality of Appendix~\ref{app:budget} then applies to each copy, with $q=2$ and $a_e=1024\sqrt w K_w^{5/2}/\varepsilon_e$, giving
+\[
+R_e\ge\frac1{1+\mathrm{e}}\min\{w,a_e/2\}.
+\]
+At least $m_{\mathrm{ep}}/2$ epochs have $\varepsilon_e\le2\rho/m_{\mathrm{ep}}$, and all other regret contributions are nonnegative. Consequently
+\[
+R_T(c)\ge\frac1{2(1+\mathrm{e})}\min\left\{T,
+                256\sqrt T m_{\mathrm{ep}}^{3/2}K_w^{5/2}/\rho\right\}.
+\]
+For arbitrary epochs the exact comparator identity is
+\[
+\Reg_T=\sum_e\Reg_e-Q,\qquad
+Q=\min_i\sum_eC_i^{(e)}-\sum_e\min_iC_i^{(e)}\ge0.
+\]
+Here $Q=0$ on the constant instance. This is a lower bound for the stated fresh-copy restart scheme, not for arbitrary restarted algorithms.
+
+\subsection{Adaptive partitions can leave the certificate linear}
+For an epoch with actual length $n_e\le h_e\le T$, use the branch-free learner's parameters
+\[
+K_e=\log(4h_e),\quad a_e=1024\sqrt{h_e}K_e^{5/2}/\delta_e,
+\quad H_e=\sqrt{h_e}(K_e+1),\quad A_e=2\mathrm{e}(1+1/a_e)^2,
+\]
+with $\delta_e>0$, $\eta_e=h_e^{-1/2}$ and $\alpha_e=1/(2h_e)$. The schedule, including the epoch parameters and cuts, uses the costs and randomness separate from the action draws. The fixed-share baseline starts each epoch with uniform weights. On a prefix of length $n_e$, let $M_e$ be its cumulative mix loss, $m_e=\min_iC_i^{(e)}$ the best expert cost, and $G_e=m_e-M_e$. Define
+\[
+B_e=m_e+(A_e-1)G_e+A_ea_e/2+(A_e+2K_e)H_e
+\]
+for that prefix. To use $B_e$ as a cost bound, we assume that for every admissible prefix the learner's expected cost conditional on the costs and the schedule is at most $B_e$. The fixed-horizon estimate in Appendix~\ref{sec:restart-routes} supplies no such conditional guarantee. To see the limitation of the sampling rule alone, start uniformly and never refresh on the stream $(0,1)$ with $h_e=n_e=T$ and $\delta_e=1/2$. The expected cost is $T/2$. Since $m_e=0$ and $M_e\ge0$, the formula gives $B_e\le A_ea_e/2+(A_e+2K_e)H_e=O(\sqrt T\log^{5/2}(4T))$. Under the prefix assumption, summing conditional costs and averaging over schedules on a fixed stream gives
+\[
+R_T(c)\le\E\left[\sum_e\min\{n_e,B_e\}-\min_iC_i(T)\right].
+\]
+Without the cost caps the right side equals
+$\E[\sum_e(B_e-m_e)-\Gamma]$, with $\Gamma=\min_iC_i(T)-\sum_em_e\ge0$.
+
+Let $K=\log(4T)$, $H=\sqrt T(K+1)$, and $b=\lceil8H\rceil$. Alternate deterministic costs $(0,1)$ and $(1,0)$ in blocks of length $b$, truncating at $T$. For any partition with $\sum_e\delta_e\le\rho$, write
+$\mathcal Q=\sum_e\min\{n_e,B_e\}-\min_iC_i(T)$.
+Every interval has cost difference at most $b$, so $m_e\ge(n_e-b)/2$. It intersects at most $n_e/b+2$ constant blocks. On each intersection one expert has zero cost, so the fixed-share interval bound~\eqref{eq:fs} gives mix loss at most $H_e\le H$. Thus $M_e\le(n_e/b+2)H\le n_e/8+b/4$.
+If $n_e\ge4b$, then $m_e\ge3n_e/8$, $G_e\ge3n_e/16$, and $A_e-1\ge4$ implies $B_e\ge9n_e/8$. Such epochs contribute their full lengths.
+For every epoch, $G_e\ge-H_e$ implies
+\[
+B_e\ge A_ea_e/2\ge a_e\ge1024\sqrt{n_e}/\delta_e.
+\]
+A shorter epoch contributes less than its length only if $\delta_e>1024/\sqrt{n_e}>512/\sqrt b$. There are at most $\rho\sqrt b/512$ such epochs and their combined length is at most $\rho b^{3/2}/128$. Therefore
+\[
+\mathcal Q\ge T/2-\rho b^{3/2}/128\ge T/4
+\quad\text{for }T\ge2^{32},\ 0<\rho\le1.
+\]
+For the last inequality use $b\le9H$ and $27(K+1)^{3/2}/(128T^{1/4})<1/4$ on this range. The lower bound on $\mathcal Q$ uses only its formula and holds even for an oracle partition. If the prefix assumption holds, the resulting regret upper bound is therefore at least $T/4$ on this stream. The learner's actual regret could be smaller.
+
+\subsection{Uniform-gap priors}\label{app:uniform-gap}
+The construction works on $T=mw$ rounds with a known partition into equal epochs of length $w$, constant mean gap $g_j$ in each epoch, and otherwise arbitrary independent cost laws. Put
+\[
+Q=w\sum_j|g_j|,\qquad M=w\left|\sum_jg_j\right|.
+\]
+Fix any such family of laws indexed by the gaps $g=(g_1,\ldots,g_m)$ and write $R(g)=\E_{c\mid g}R_T(c)$. For each known $b\ge1$ it gives a globally replicable learner with
+\[
+M\le bQ/\sqrt m\quad\Longrightarrow\quad
+R(g)\le201b^3\sqrt T/\rho^2.
+\]
+We give the calculation, including fair majority tie-breaking.
+
+First, for horizon $w$ and $0<\varepsilon\le1$, set $h=5\sqrt w/\varepsilon$ and draw a shared threshold uniformly on $[h,2h]$. Start with a shared uniform expert. At dyadic checkpoints commit to the better indicated expert the first time the absolute cumulative gap exceeds the threshold. A pair of threshold labels differs with probability at most the statistic difference divided by $h$, and so failure on arbitrary product laws is at most
+\[
+h^{-1}\sum_{2^j<w}\sqrt{2\cdot2^j}
+\le(2+2\sqrt2)\sqrt w/h<\varepsilon.
+\]
+On a constant mean gap $g>0$, for $Z=\max_{t\le w}|S_t-tg|$, Doob gives $\E Z\le2\sqrt w$, and the exponential supermartingale $e^{-2gS_t}$ bounds wrong commitment by $e^{-2gh}$. Outside that event a correct dyadic checkpoint occurs within $2(2h+Z)/g$ observations, unless the horizon ends. Reflection handles $g<0$. Mean-comparator regret is therefore at most
+\[
+4h+4\sqrt w+\sup_{x\ge0}wx e^{-2xh}
+=4h+4\sqrt w+w/(2eh)<25\sqrt w/\varepsilon.
+\]
+Uniform play has realized-comparator correction at most $M/2+\sqrt T/2$.
+
+If $m<4b^2/\rho^2$, select a shared uniform subset of $r=\min\{m,\lceil b\sqrt m\rceil\}$ epochs. Use the sign learner with $\varepsilon=\rho/r$ on selected epochs and shared uniform play otherwise. Replication follows by a union bound, and
+\[
+R(g)\le M/2-rQ/(2m)+25r^2\sqrt w/\rho+\sqrt T/2
+\le201b^3\sqrt T/\rho^2.
+\]
+Since $M\le Q$ and $M\le bQ/\sqrt m$, the first two terms sum to at most zero. Also $r\le2b\sqrt m$, and $m\sqrt w<2b\sqrt T/\rho$.
+
+If $m\ge4b^2/\rho^2$, a shared probability-$\rho$ branch runs an unrestricted tracker; otherwise play uniformly. In each epoch the tracker explores $\lfloor w/2\rfloor$ rounds uniformly, converting each difference $d$ into an independent sign with probability $(1+d)/2$ of $+1$, then follows the majority with a fair coin on ties. Symmetry gives nonnegative expected gain; Hoeffding gives gain at least $w|g_j|/4-\sqrt w$. Its total gain is at least $\max\{0,Q/4-m\sqrt w\}$. Hence
+\[
+R(g)\le\frac{bQ}{2\sqrt m}
+-\rho\max\{0,Q/4-m\sqrt w\}+\frac{\sqrt T}{2}
+\le(2b+1/2)\sqrt T,
+\]
+since $\rho\sqrt m\ge2b$ and the maximum occurs at $Q=4m\sqrt w$. The shared coin guarantees global replication regardless of the tracker.
+
+For independent $g_j\sim\mathrm{Unif}[-\tau,\tau]$,
+$\E M\le w\tau\sqrt{m/3}$ and $\E Q=wm\tau/2$. The same inequalities hold after averaging, using Jensen for the tracker gain. Thus $b=2/\sqrt3$ gives $\E_g R(g)<310\sqrt T/\rho^2$ for every such prior. The optimized prior in Appendix~\ref{app:lb2} uses $T'=mw\le T$ active rounds. Run the construction for $T'$ rounds and then play a fixed expert. The suffix adds zero cost on that prior and preserves agreement on every product law. Together the bounds give optimal Bayes regret of order $\sqrt T/\rho^2$ for this choice of prior when $T^{-1/6}\le\rho\le0.06$.
+
+\section{Coordinate-embedding ceiling}\label{app:coordinate}
+We prove the coordinate-embedding ceiling. Let $n=2^d$, experts $b\in\{\pm1\}^d$, and a fixed public schedule $j(t)$ with counts $T_j\ge1$. Suppose independent $X_t\in[-1,1]$ have means $p_{j(t)}$ and losses $c_t(b)=(1-b_{j(t)}X_t)/2$. Set
+\[
+Q=\sum_jT_j^{1/4},\qquad
+\delta_j=\rho T_j^{1/4}/Q,\qquad
+h_j=3\sqrt{T_j}/\delta_j.
+\]
+In particular $0<\delta_j\le\rho\le1$. Draw independent shared $Z_j\sim\mathrm{Unif}[-h_j,h_j]$. Initially use sign $\operatorname{sign}(Z_j)$ on coordinate $j$, and after $m=1,2,4,\ldots<T_j$ observations update that sign to $\operatorname{sign}(S_{j,m}+Z_j)$, holding it until the next checkpoint. On each round set inactive coordinates of the chosen expert to $+1$. Ties may be fixed consistently.
+
+For arbitrary off-family cost inputs, define $X_t$ as the cost difference between two fixed experts differing only in coordinate $j(t)$. It is still in $[-1,1]$, and under product laws is independent across time. Thus
+\[
+\E|S_{j,m}-S'_{j,m}|\le\sqrt{2m},
+\]
+\[
+\Pr(\text{coordinate }j\text{ decisions differ})
+\le\sum_{\substack{m<T_j\\m\ \mathrm{dyadic}}}\frac{\sqrt{2m}}{2h_j}
+<\frac{(1+\sqrt2)\sqrt{T_j}}{h_j}<\delta_j.
+\]
+Summing over coordinates proves replication on all independent cost-distribution sequences.
+
+For regret on the displayed family, fix a coordinate and write $w=T_j$, $h=h_j$, $g=|p_j|>0$. Checkpoints with $mg\le2h$ contribute at most $4h$ mean-comparator regret. At a later checkpoint an incorrect sign requires a deviation at least $mg/2$, giving
+\[
+\sum_{m\ \mathrm{dyadic}}mg\,e^{-mg^2/8}\le16/g.
+\]
+The inequality follows from $ye^{-y}\le\int_y^{2y}e^{-x/2}\,dx$ with $y=mg^2/8$: the intervals $[y,2y]$ are disjoint for dyadic $m$, so $\sum ye^{-y}\le2$. If a late checkpoint exists, $g>2h/w$; including the initial round gives
+\[
+R_{\mathrm{mean}}\le1+4h+8w/h
+\le(1+12+8/3)\sqrt w/\delta_j
+<16\sqrt w/\delta_j.
+\]
+Without a late checkpoint its contribution is omitted; $g=0$ contributes zero. The realized-comparator correction is at most
+\[
+\frac12\sum_j\big(\E|S_{j,T_j}|-T_j|p_j|\big)
+\le\frac12\sum_j\sqrt{T_j}.
+\]
+Consequently
+\[
+\E_cR_T(c)\le\min\left\{T,
+\frac{16}{\rho}\left(\sum_jT_j^{1/4}\right)^2
++\frac12\sum_j\sqrt{T_j}\right\}
+\le\min\{T,17\sqrt T d^{3/2}/\rho\},
+\]
+using $Q^2\le d^{3/2}\sqrt T$ and $\sum_j\sqrt{T_j}\le\sqrt{dT}$. The learner need not have low regret off this family. The ceiling therefore applies only when the lower-bound witness instances and hypotheses are supported entirely on this fixed-schedule family.

@@ -1,0 +1,409 @@
+% Three Latin-1 comment bytes in the template's bundled algorithm2e.
+\ifdefined\XeTeXdefaultencoding
+  \AddToHook{file/algorithm2e.sty/before}{\XeTeXdefaultencoding "bytes"\relax}
+  \AddToHook{file/algorithm2e.sty/after}{\XeTeXdefaultencoding "auto"\relax}
+\fi
+\documentclass{colt2026} % public preprint (COLT 2026 class)
+\jmlrproceedings{}{}
+\jmlrvolume{}
+\jmlryear{}
+\jmlrpages{}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{booktabs,mathtools}
+\usepackage{algorithmic}
+\providecommand{\E}{\mathbb E}
+\providecommand{\Reg}{\mathrm{Reg}}
+\providecommand{\dtv}{d_{\mathrm{TV}}}
+\providecommand{\KL}{D_{\mathrm{KL}}}
+\providecommand{\qed}{\hfill\ensuremath{\square}}
+\setlength{\emergencystretch}{3em}
+\title[Efficient Replicable Prediction with Expert Advice]{Efficient Replicable Prediction with Expert Advice}
+\coltauthor{\Name{Xiang Li}\\
+\addr Hanyang University ERICA, 55 Hanyangdaehak-ro, Sangnok-gu, Ansan, Gyeonggi-do, South Korea\\
+\texttt{kkwanan77@gmail.com}}
+
+\begin{document}
+\maketitle
+\begin{abstract}%
+Two runs of an online learner share a random tape. Each sees an independent cost stream drawn from the same sequence of per-round laws, which may change over time. Adversarial $\rho$-replicability requires them to choose the same expert on all $T$ rounds with probability at least $1-\rho$. Against the best fixed expert in hindsight, our polynomial-time algorithm has expected regret $\widetilde O(\sqrt T/\rho^3)$ on every fixed stream, where the tilde hides only polylogarithms in the expert count $n$ and horizon $T$. Its expected work is near-linear in the input size at fixed $\rho$ in the unit-cost real-arithmetic model. An earlier unrefereed manuscript by Prajapati reports the near-square-root horizon dependence for fixed $n,\rho$. Our learner has a slow branch that follows an expert until a survival test triggers a replacement. With probability below $\rho$, a shared coin selects the fixed-share forecaster against which the slow branch measures each expert. Averaging over the branch coin offsets the slow branch's excess loss. A blocked shrinking dartboard gives $O(\log(n)T^{3/4}/\sqrt\rho)$ expected regret for every $n\ge2$. For two experts and $T^{-1/2}\le\rho\le\min\{T^{-1/6},0.06\}$, a matching lower bound gives minimax expected regret $\Theta(T^{3/4}/\sqrt\rho)$. Throughout this interval the near-square-root guarantee is capped at $T$.
+\end{abstract}
+
+\begin{keywords}%
+Online learning, replicability, prediction with expert advice
+\end{keywords}
+
+\section{Introduction}
+Two forecasters receive independent observations from the same changing environment. Can they choose the same expert every day and still compete with the best fixed expert in hindsight? In round $t$ each forecaster chooses one of $n$ experts before seeing the cost vector in $[0,1]^n$. Regret is the total cost of the chosen experts minus the cost of the best single expert over all $T$ rounds. Without a replication requirement the optimal worst-case expected regret is of order $\min\{T,\sqrt{T\log n}\}$ \citep{littlestone1994,freund1997,cesabianchi2006}. We use natural logarithms unless a base is indicated.
+
+\citet{abb25} extend the shared-randomness definition of replicability \citep{impagliazzo2022} to this game. Before play an adversary fixes one distribution over cost vectors for each round. Rounds are independent, and costs within a vector may be dependent. Two runs draw independent streams from these laws and use the same random tape. Their entire expert sequences must agree with probability at least $1-\rho$. Always choosing the same expert gives perfect agreement but can cost one unit of regret per round. Reacting to cumulative costs poses the opposite difficulty. Even for independent fair-coin costs, a single expert's totals on the two streams differ by $\sqrt{t/2}$ in root mean square after $t$ rounds.
+
+\paragraph{The gap.}
+When the per-round laws are identical, \citet[Theorem~H.1]{abb25} obtain the near-optimal expected-regret bound $\widetilde O(\sqrt T/\rho)$. For changing laws their geometrically perturbed block learner achieves $\widetilde O(T^{5/6}\log^{5/6}(n)\rho^{-1/3})$ (Theorem~4.1). For their lower bound, a low-regret two-expert learner yields a replicable coin tester. For $n=2^m$, splitting the experts into two equal groups gives the induction step from $m-1$ to $m$. Their bound is $\Omega(\min\{T,\sqrt{T\log n}/\rho\})$ (Theorems~I.2--I.3). They ask whether fixed tolerance permits $O(\sqrt T)$ regret. An unrefereed manuscript of \citet{prajapati22} obtains a near-square-root rate for fixed $n,\rho$, with a polynomial dependence on $n$ in its finite bound. What can an efficient learner guarantee when $n$ grows or $\rho$ shrinks?
+
+\subsection{Main Results}\label{sec:intro-results}
+Our upper bounds average over the learner's random tape on each fixed cost stream. In the unit-cost model, arithmetic, exponentials, logarithms, uniform and exponential draws, and indexed tape reads each cost one step.
+\begin{theorem}[informal; see Theorem~\ref{thm:headline}]\label{inf:ub}
+For integers $n\ge2$, $T\ge1$ and $0<\rho\le1$, there is a polynomial-time adversarially $\rho$-replicable algorithm (in the unit-cost real-arithmetic model) for $n$ experts whose expected regret is
+$O\bigl(\min\{T,\sqrt T\,\log^2(2n)\,\log(4T)\sqrt{\log(4nT)}/\rho^3\}\bigr)$.
+\end{theorem}
+\begin{theorem}[informal; see Theorem~\ref{thm:lb2}]\label{inf:lb2}
+For two experts and $T^{-1/2}\le\rho\le0.06$, every adversarially $\rho$-replicable learner has expected regret
+$\Omega\bigl(\min\{\sqrt T/\rho^2,\ T^{3/4}/\sqrt\rho\}\bigr)$ on some instance.
+\end{theorem}
+\begin{corollary}[informal; see Corollary~\ref{cor:tight}]\label{inf:tight}
+For two experts and $T^{-1/2}\le\rho\le\min\{T^{-1/6},0.06\}$, the minimax regret is $\Theta(T^{3/4}/\sqrt\rho)$.
+\end{corollary}
+For fixed $n,\rho$, Theorem~\ref{inf:ub} leaves only logarithms in the horizon between our upper bound and the strict square-root target. At smaller tolerances the two-expert lower bound changes scale. Its first term attains the minimum for $T^{-1/6}\le\rho\le0.06$. On the interval of Corollary~\ref{inf:tight} a blocked learner matches the second term. Choosing among these algorithms by their bounds uses only the public parameters and preserves replicability.
+
+\paragraph{The efficient learner.}
+Our near-square-root algorithm measures each expert's cumulative cost against the cumulative mix loss of the fixed-share forecaster \citep{herbster1998}. The running maximum of this difference is monotone even when the identity of the best expert changes. A slow branch uses these maxima to decide when its current candidate dies. It then samples a replacement conditional on survival, with acceptance probability at least $7/10$ per proposal before capping. Two slow runs can first choose different experts only after a death in at least one run. When fixed share beats every single expert, the slow branch can incur excess loss proportional to that advantage. A shared coin pays for an entire fixed-share branch out of the disagreement budget. Its gain offsets that excess in expectation. \citet{prajapati22} also used a compensating branch, paired with a different prediction rule.
+
+\paragraph{Blocking at small tolerances.}
+Our small-tolerance learner holds an expert for a whole block and uses a shared exponential race when it resamples. The replication analysis of this blocked shrinking dartboard (BSD), adapted from \citet{geulen2010} and \citet{asi2023}, uses a dimension-free stability bound for Gibbs distributions (Lemma~\ref{lem:gibbs}), also given by \citet{prajapati26}. The sufficient conditions used in this block analysis impose a $T^{3/4}$ barrier (Appendix~\ref{app:bsd}). A hard limit on the total number of switches is also costly. With a whole-learner budget $1\le S_{\mathrm{sw}}=O(\sqrt{T\log n})$, worst-case expected regret is $\Omega(\min\{T,T\log(n)/S_{\mathrm{sw}}\})$ \citep{altschuler2018}.
+
+\paragraph{Lower bounds.}
+The lower bound in Theorem~\ref{inf:lb2} uses epochs in which learning which expert is better makes agreement harder. A third run converts these within-epoch costs into charges for the first disagreement \citep{banihashem2026}. For many experts, Theorem~\ref{thm:lb} gives an independent derivation of a lower rate already obtained by \citet{prajapati26} for powers of two when $T$ is a multiple of $\log_2 n$. Our proof covers every integer expert count and horizon for $0<\rho\le1/4$. Table~\ref{tab:results} gives the comparisons.
+
+\paragraph{Computational scope.}
+For the near-square-root algorithm the expected total work divided by $T$ is $O(n+\log(n)\log(4T)/\rho)$. It stores $O(nT)$ numbers. These are unit-cost real-arithmetic bounds. Finite precision and bit complexity remain open. The explicit constants also limit the guarantee at simulation horizons. Whenever $T\le e^{20}/4\approx1.2\times10^8$, the algorithm always plays expert~$1$. We therefore report no simulations of the near-square-root algorithms.
+
+\begin{table}[t]
+\caption{Expected regret under whole-path replication on independent samples from the same sequence of per-round laws. Each upper bound holds on every fixed stream and may be capped at $T$. For each lower bound, every $\rho$-replicable learner incurs at least that much expected regret on some instance. Here $n_{\mathrm{pad}}=2^{\lceil\log_2 n\rceil}$, $m,w$ are positive integers, and $\mathcal R_2$ is the two-expert minimax expected regret. Unless restricted, $n\ge2$, $T\ge1$ and $0<\rho\le1$.}
+\label{tab:results}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Regret bound & Scope or reference\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Upper bounds}}\\
+\citet{abb25} & $\widetilde O(T^{5/6}\log^{5/6}(n)\rho^{-1/3})$ & Thm.~4.1\\
+\citet{prajapati22} & $O(n_{\mathrm{pad}}^8\log(n_{\mathrm{pad}})\rho^{-4}\sqrt T\log^3 T\sqrt{\log(nT/\rho)})$ & $T\ge2$, $\rho<1$\\
+Thm.~\ref{thm:headline} & $110\sqrt T\log^2(2n)\log(4T)\sqrt{\log(4nT)}/\rho^3$ & all $n\ge2$, $T\ge1$\\
+Thm.~\ref{thm:main} (BSD) & $\min\{T,(2\log n+1/8)T^{3/4}/\sqrt\rho\}$ & all $n\ge2$\\
+Thm.~\ref{thm:mix} (MIX) & $193T^{2/3}/\rho+1088\sqrt T\log(2T)/\rho^2$ & $n=2$\\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Lower bounds}}\\
+\citet{abb25} & $\Omega(\min\{T,\sqrt{T\log n}/\rho\})$ & Thm.~I.3\\
+\citet{prajapati26} & $\min\!\left\{\frac{(1-\rho)T}{32},\frac{\sqrt3(1-\rho)^3\sqrt T\,m^{3/2}}{768\rho}\right\}$ & $n=2^m,\ T=mw,\ \rho<1$\\
+Thm.~\ref{thm:lb2} & $10^{-4}\min\{\sqrt T/\rho^2,T^{3/4}/\sqrt\rho\}$ & $n=2$, $T^{-1/2}\le\rho\le0.06$\\
+Thm.~\ref{thm:lb} & $\frac{\sqrt3}{128\cdot1024}\min\{T,\sqrt T(\log_2 n)^{3/2}/\rho\}$ & $\rho\le1/4$\\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Matching two-expert bounds}}\\
+Cor.~\ref{cor:tight} & $10^{-4}T^{3/4}/\sqrt\rho\;\le\;\mathcal R_2\;\le\;2T^{3/4}/\sqrt\rho$ & $n=2$, interval below\\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\small
+Section~\ref{sec:related} derives the Prajapati upper row from the public manuscript's finite bound. The matching interval is $T^{-1/2}\le\rho\le\min\{T^{-1/6},0.06\}$, nonempty for $T\ge278$.
+\end{table}
+\subsection{Related Work}\label{sec:related}
+
+In the unrefereed manuscript dated 22 October 2026, \citet{prajapati22} gives expected regret $O_{n,\rho}(\sqrt T\log^{7/2}(2T))$ for fixed $n$ and $\rho$. To see how the finite bound depends on these parameters, let $u=\rho/n_{\mathrm{pad}}^2$. For $T\ge2$ the bound is $(\log_2 n_{\mathrm{pad}}) B_{\mathrm{two}}(T,u)$, where $B_{\mathrm{two}}$ is the manuscript's two-expert bound. In that expression the two dyadic counts are $O(\log T)$, the inverse smoothing width is $O((\log T)/u)$, and the third term of the threshold is $O(u^{-4}\sqrt T\log^3 T\sqrt{\log(T/u)})$, which dominates the other terms in order. Substitution gives the upper row of Table~\ref{tab:results}. The repository describes a naive $O(nT^3)$ implementation in exact real arithmetic. Our improvement concerns parameter dependence and expected work at the same near-square-root horizon scale.
+
+\citet[Theorem~1]{prajapati26} (26 October 2026, unrefereed) gives the finite lower bound in Table~\ref{tab:results}. The factors $1-\rho$ and $(1-\rho)^3$ are bounded below uniformly for $0<\rho\le1/4$. On that range the lower bound has order $\min\{T,\sqrt T(\log_2 n)^{3/2}/\rho\}$. The repository also summarizes the result at fixed tolerance, absorbing the dependence on $\rho$ into the constant.
+
+\paragraph{Other notions of stability.}
+Concerns about reproducibility in science \citep{baker2016} motivate guarantees about what a second run will output. Related notions include pseudo-global stability \citep{ghazi2021}, stability in total variation \citep{kalavasis2023}, global stability and list replicability for agnostic learners \citep{blondal2025}, and reproducibility in optimization \citep{ahn2022}. Replicability has close ties to differential privacy and generalization \citep{bun2023}. For a broad class of private online learners, the expected number of mistakes grows at least logarithmically over a range of horizons where the nonprivate bound can be independent of $T$ \citep{dmitriev2024}.
+
+Replicable learning has been studied in reinforcement learning \citep{eaton2023,karbasi2023}, clustering \citep{esfandiari2023clustering}, and large-margin classification \citep{kalavasis2024}. Results on replicable bandits assume stochastic feedback, including standard \citep{esfandiari2023bandits,deb2026ucb}, constrained \citep{bollini2026} and dueling \citep{deb2026dueling} models. The digital-health formulation of \citet{zhang2024} studies agreement at the policy level. With adversarial bandit feedback, switching costs alone can raise regret to order $T^{2/3}$ \citep{dekel2014}.
+
+\paragraph{Lazy prediction.}
+\citet{geulen2010} introduced the shrinking dartboard. \citet[Section~3.1.1]{asi2023} apply their private version to block averages, with forced-resampling probability $p$ and a cap on resamples. Our BSD sets $p=0$, removes the cap, and uses exponential weights on block totals and a shared race at resampling. With two experts and zero losses in the first block, BSD retains its expert. With budget available, the private version changes experts with probability $p/2$. Privacy compares streams differing in one round. We compare independent streams, which can differ in every round. Lazy perturbation also limits switches \citep{kalai2005}. The switching-budget lower bound applies to the entire learner \citep{altschuler2018}.
+
+\section{Setting}\label{sec:setting}
+There are $n\ge2$ experts and an integer horizon $T\ge1$. In round $t$, before observing the full vector $c_t\in[0,1]^n$ of expert costs, the learner chooses $I_t\in\{1,\ldots,n\}$ as a function of its random tape $R$ and past costs. Let $C(t)=\sum_{r\le t}c_r$ be the cumulative cost vector with coordinates $C_i(t)$. Define
+\[
+\Reg_T=\sum_{t=1}^T c_t(I_t)-\min_i C_i(T).
+\]
+
+\paragraph{The adversary and replication.}
+An oblivious adversary fixes distributions $D_1,\ldots,D_T$ over cost vectors before play. Draws are independent across rounds, but coordinates within a round may be dependent. Replication compares independent draws from this same sequence of distributions, with shared internal randomness independent of both samples.
+
+\begin{definition}[\citealp{abb25}]
+A learner is adversarially $\rho$-replicable if every product law $D_1\otimes\cdots\otimes D_T$ satisfies
+\[
+\Pr_{R,c,c'}[\exists t:\ I_t(c,R)\ne I_t(c',R)]\le\rho,
+\]
+where $c,c'$ are independent samples from that law and the shared tape is independent of both.
+\end{definition}
+For a fixed cost stream $c$ we write $R_T(c)=\E_R[\Reg_T(c,R)]$. The tape includes the branch coin, so the regret guarantee averages over that choice even on a deterministic stream. Regret can be negative when a tracking learner beats every fixed expert. For two experts, $\mathcal R_2(T,\rho)$ is the infimum over replicable learners of the supremum of $\E_c R_T(c)$ over product laws. This supremum equals the supremum over deterministic streams, since point masses are product laws. Replicability still quantifies over all such laws, including nondegenerate ones. The theorem controls expected regret. A per-seed or high-probability bound would require a separate argument.
+
+\paragraph{Scope.} The horizon and replication tolerance are known. Adaptive adversaries, unshared randomness, bandit feedback, and online linear optimization are outside this paper's scope.
+\section{The Efficient Algorithm and Main Theorem}
+\label{sec:algorithm}
+\paragraph{Public parameters and trivial branch.}
+For integers $n\ge2$, $T\ge1$ and $0<\rho\le1$, set
+\[
+ b=\log(2n),\quad L=\log(4nT),\quad K=\log(4T),\quad
+ \Lambda=K-\log(K/20),\qquad q=1+\frac{3\log n}{\rho}.
+\]
+
+Write $\mathcal E=\sqrt{TL}\,b^2\Lambda/\rho^3$. If $110\mathcal E\ge T$, play expert~$1$ on every round. Otherwise use the following two-branch algorithm.
+
+\paragraph{Tracking and monotone statistics.}
+In the nontrivial branch set $\eta=\sqrt{L/T}$ and $\alpha=1/(2T)$. Maintain the fixed-share distribution of \citet{herbster1998}:
+\[
+ v_1(i)=1/n,\quad
+ m_t=-\eta^{-1}\log\sum_i v_t(i)e^{-\eta c_t(i)},\quad
+ v_{t+1}(i)=(1-\alpha)v_t(i)e^{-\eta(c_t(i)-m_t)}+\alpha/n.
+\]
+Let $M_t=\sum_{r\le t}m_r$, $X_i(t)=C_i(t)-M_t$, and $U_i(t)=\max_{0\le s\le t}X_i(s)$, with initial cumulative values zero. Fixed share competes with each expert on every interval, so $E_i(t)=U_i(t)-X_i(t)$ lies in $[0,H]$, where
+$H=(\log(2nT)+1)/\eta\le(5/4)\sqrt{TL}$.
+The running maxima increase by at most one per round. We use power weights $p_i(U)\propto(a+U_i)^{-q}$ with offset $a>0$.
+
+\paragraph{Parameters and the shared branch coin.}
+Set
+\[
+ \theta=\rho/(3q),\quad k=3q\Lambda/\rho,\quad\gamma=403\rho/600,\quad
+ \varepsilon=\frac{Kq}{80(q+k)},\qquad
+ C_{\mathrm d}=q+\log n-\log(1-\varepsilon).
+\]
+\[
+ J=(2k+6q)C_{\mathrm d}+k+1,\qquad
+ a=\frac{61}{10}(1-\gamma)J\frac{\sqrt{TL}}\rho.
+\]
+The exponent $k$ sets the steepness of the survival test and $\theta$ its transition width. The weighted-death bound $C_{\mathrm d}$ determines the offset $a$ through $J$.
+A shared coin chooses the fast branch with probability $\gamma$. That branch samples from $v_t$ on every round, using shared uniforms. Otherwise the learner runs the slow branch below. The tape is independent of the costs.
+\paragraph{Candidates, survival, and lazy refreshes.}
+A reference candidate consists of a uniform expert $I$ and independent $Z\sim\mathrm{Exp}(q)$. Define
+\[
+\ell_i(t)=\log(1+U_i(t)/a),\qquad
+h_t(i,z)=\min\{1,e^{k(\ell_i(t)-z-\theta)}\}.
+\]
+The slow branch plays its current expert $I$ before seeing $c_t$. After each round $t<T$, it kills the candidate if a fresh shared uniform $V_t\le h_t(I,Z)$. A replacement must have the law of a reference candidate conditioned on surviving all the tests through round $t$, including those before the replacement.
+\paragraph{Exact conditional-survivor rejection sampling.}
+After a death at time $t$, put
+\[
+\kappa_i=\max\{0,\ell_i(t)-\theta\},\quad\omega_i=e^{-q\kappa_i},\qquad
+F_i(z)=\prod_{r=1}^t(1-h_r(i,z)).
+\]
+Each proposal draws independent $\tau_i\sim\mathrm{Exp}(1)$, $\xi\sim\mathrm{Exp}(q)$, and $W\sim\mathrm{Unif}(0,1)$, and sets
+\[
+ I=\arg\min_i\tau_i/\omega_i,\qquad Z=\kappa_I+\xi.
+\]
+It accepts exactly when $W\le F_I(Z)$. Race ties use increasing expert order. The two runs share a fresh proposal block for each pair of replacement and proposal indices. Within a block there is one clock $\tau_i$ per expert and a single pair $(\xi,W)$. Death uniforms are indexed by round and never reused. The branch coin, initialization, fast-branch uniforms, death uniforms, and proposal blocks are mutually independent. Cap each replacement at $m_{\mathrm{cap}}=\lceil\log_2(8192T^2/\rho)\rceil$ proposals. If all are rejected, the algorithm plays expert $1$ for the remaining rounds without further tests. These indexing rules are part of the replication guarantee.
+
+\begin{algorithm}[htbp]
+\caption{The main algorithm (nontrivial branch)}\label{alg:main}
+\begin{algorithmic}[1]
+\STATE with probability $\gamma$, run fixed share for all $T$ rounds (draw from $v_t$, observe $c_t$, update $v_{t+1}$) and terminate
+\STATE otherwise draw $I$ uniformly and $Z\sim\mathrm{Exp}(q)$
+\FOR{$t=1,\dots,T$}
+ \STATE play $I$; observe $c_t$; update $v_{t+1}$, $M_t$ and all $U_i(t)$
+ \IF{$t<T$ and $V_t\le h_t(I,Z)$}
+  \REPEAT
+   \STATE draw $\tau_i\sim\mathrm{Exp}(1)$, $\xi\sim\mathrm{Exp}(q)$, $W\sim\mathrm{Unif}(0,1)$
+   \STATE $I\gets\arg\min_i\tau_i/\omega_i$;\quad $Z\gets\kappa_I+\xi$
+  \UNTIL{$W\le F_I(Z)$ or $m_{\mathrm{cap}}$ proposals have been tried}
+  \STATE if all were rejected, play expert~$1$ for the remaining rounds and terminate
+ \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+\FloatBarrier
+
+\begin{theorem}[Main upper bound]\label{thm:headline}
+For integers $n\ge2$, $T\ge1$ and $0<\rho\le1$, the algorithm that plays expert~$1$ when $110\mathcal E\ge T$ and otherwise runs Algorithm~\ref{alg:main} is adversarially $\rho$-replicable. For every deterministic cost sequence $c$,
+\begin{equation}\label{eq:headline-regret}
+ R_T(c)
+ \le\min\left\{T,\,
+ 110\,\frac{\sqrt T\,b^2\Lambda\sqrt L}{\rho^3}\right\}.
+\end{equation}
+Its replication failure probability is at most
+\begin{equation}\label{eq:headline-failure}
+ \left(\frac{403}{600}+\frac{20}{61}
+                  +\frac{1}{4096T}\right)\rho<\rho.
+\end{equation}
+On the nontrivial branch $K>20$, $\Lambda>20$, and $\frac{49}{50}K\le\Lambda\le K$.
+The uncapped replacement sampler is exact and uses at most $10/7$
+proposals per replacement in expectation.  The implementation caps
+each replacement at $\lceil\log_2(8192T^2/\rho)\rceil$ proposals.
+In the unit-cost model for arithmetic, exponentials, logarithms, and
+random variates, with random access to the indexed shared tape,
+expected total work is $O(nT+TqK)$, worst-case work per round is
+$O((n+T)\log(2T/\rho))$, and memory is $O(nT)$.
+\end{theorem}
+
+The bound with $K=\log(4T)$ in place of $\Lambda$ also holds globally. When $K\le20$, the bound using $K$ already exceeds $T$. Otherwise $\Lambda\le K$ (Appendix~\ref{app:dsecond}). Each proposal reads one expert's entire history to evaluate $F_I(Z)$, accounting for the worst-case cost of one round. The expected total work is smaller because proposals are needed only at deaths.
+\subsection{Proof Overview}\label{sec:overview}
+Fix one stream for the regret calculation. For replication, first couple the tapes on two fixed streams (primes denote the second run), then average over the independent samples. Appendix~\ref{app:dsecond} gives the full argument.
+\paragraph{Why there are two branches.}
+Let $G=\min_iC_i(T)-M_T\ge-H$ be the best fixed expert's cumulative loss minus the fixed-share mix loss. The slow branch's regret bound carries $(A-1)G$ with $A-1=O(\rho)$, which can be linear in $T$ when $G$ is large. The fast branch follows the baseline with expected regret at most $-G+\eta T/8$, so mixing it with probability $\gamma<\rho$ makes the coefficient of $G$ equal $(1-\gamma)A-1\le0$. We charge all of $\gamma$ to the failure budget and spend the remainder on the slow branch.
+
+\paragraph{Monotone statistics and the survivor law.}
+The running maxima $U_i(t)$ are nondecreasing with increments in $[0,1]$. A candidate $(I,Z)$ has hazard at most $e^{-\Lambda}$ while $\ell_I(t)\le Z$ and $1$ once $\ell_I(t)\ge Z+\theta$. Let $s_i(t)$ be the probability of surviving through $t$ conditional on reference expert $i$, averaging over the initial level and tests. It stays close to $w_i(t)=e^{-q\ell_i(t)}=(1+U_i(t)/a)^{-q}$: with $\bar s(t)=n^{-1}\sum_is_i(t)$, Lemma~\ref{dsec:survival} gives
+\[
+(1-\varepsilon)w_i(t)\le s_i(t)\le e^{q\theta}w_i(t),
+\]
+where $\varepsilon=Te^{-\Lambda}q/(q+k)$ comes from a union bound over $t\le T$ tests using $k\theta=\Lambda$ and $Te^{-\Lambda}=K/80$. Each attempt of the rejection sampler proposes $(i,z)$ with density $\propto qe^{-qz}$ on $z\ge\kappa_i$ and accepts with probability $F_i(z)$; the overall acceptance probability per proposal is at least $(1-\varepsilon)e^{-q\theta}\ge7/10$ (Lemma~\ref{dsec:survival}), returning the exact conditional-survivor law. By induction, the uncapped slow branch plays round-$t$ marginal $Q_{t-1}$ with $Q_t(i)=s_i(t)/\sum_js_j(t)\le\mathcal D\,p_i(U(t))$, where $\mathcal D=e^{q\theta}/(1-\varepsilon)$.
+
+\paragraph{Few deaths, charged at their local scale.}
+With death probabilities $d_t=1-\bar s(t)/\bar s(t-1)\le\log \bar s(t-1)-\log \bar s(t)$ and death count $N_{\mathrm{death}}$, telescoping gives $\E N_{\mathrm{death}}=\sum_{t<T}d_t\le-\log \bar s(T-1)\le qK$ and $\sum_{t<T}\|Q_t-Q_{t-1}\|_1\le2\E N_{\mathrm{death}}$. Moreover, for $u_t=\min_iU_i(t)$, Lemma~\ref{dsec:weighted} integrates $\bar s(t)\ge(1-\varepsilon)(a/(a+u_t))^q/n$ over levels of $a/(a+u_t)$ to prove
+\begin{equation}\label{eq:weighted-overview}
+\sum_{t<T}\frac{a}{a+u_t}\,d_t\le C_{\mathrm d}.
+\end{equation}
+The local weighting charges later deaths at a smaller sensitivity scale and removes a $\log T$ factor from the global-sensitivity bound for this algorithm.
+
+\paragraph{Replication.}
+For two independent cost samples sharing the tape, let $\Delta=\max_{i,t}|X_i(t)-X_i'(t)|$. Changing one cost vector moves $X_i(t)$ by at most $2$, so bounded differences give $\E\Delta\le2\sqrt{TL}$, and log-statistics differ by at most
+\[
+\delta_t=\frac{\Delta}{a+\min\{u_t,u_t'\}}\le x(1+x)\frac{a}{a+u_t},\qquad x=\frac\Delta a.
+\]
+Work with the uncapped slow branch and stop at the first disagreement of the internal tests. At a common replacement the log race weights differ by at most $q\delta_t$, giving race disagreement at most $2q\delta_t$. If the races agree, the proposed levels differ by at most $\delta_t$. For the acceptance test, $F_i$ is the distribution function of the auxiliary threshold
+\[
+ z_i^{\mathrm{aux}}=\max_{r\le t}\{\ell_i(r)-\theta-k^{-1}\log\widetilde V_r\},
+ \qquad \widetilde V_r\sim\mathrm{Unif}(0,1)\ \text{independently}.
+\]
+Using the same auxiliary uniforms for both thresholds bounds their expected distance by $(6/5)\delta_t$. The level shift and the exponential density bound $q$ then give an acceptance-decision disagreement of at most $(11/5)q\delta_t$. Summing over attempts up to acceptance costs at most $6q\delta_t$ in all, since each attempt accepts with probability at least $7/10$ (Lemma~\ref{dsec:replacement}).
+
+At a death test in round $r$, the two hazards satisfy
+$|h-h'|\le k(\delta_r+e_{t_0})\max\{h,h'\}$, where $e_{t_0}\le\delta_{t_0}$ is the level difference inherited at the last common birth (zero at initialization). For the $\delta_r$ term use $\max\{h,h'\}\le h+|h-h'|$. For the inherited term, the sum of the stopped hazards $\max\{h,h'\}$ over that candidate's lifetime has expectation at most one, because its first successful test ends the common lifetime. Applying~\eqref{eq:weighted-overview} at tests and births gives, for the probability $P$ of any internal disagreement,
+\[
+ P\le(2k+6q)C_{\mathrm d}\,x(1+x)+kxP \quad\Longrightarrow\quad P\le Jx
+\]
+(Lemma~\ref{dsec:coupling}). Averaging over costs gives $(1-\gamma)\E P\le(1-\gamma)\,2J\sqrt{TL}/a=(20/61)\rho$; adding $\gamma$ and the two proposal-cap events gives~\eqref{eq:headline-failure}.
+
+\paragraph{Regret.}
+Using $c_t=\Delta U(t)-\Delta E(t)+m_t\mathbf 1$ with $\Delta U(t)\in[0,1]^n$ and $E_i(t)\in[0,H]$, integrating the potential $\Phi(U)=\bigl(\sum_i(a+U_i)^{1-q}\bigr)^{-1/(q-1)}$ ($\nabla\Phi\propto p(U)$, $\Phi(U)\le a+\min_iU_i$) and summing $\Delta E$ by parts bounds the uncapped slow regret by $(A-1)G+aA(1-n^{-1/(q-1)})+(A+\E N_{\mathrm{death}})H$, where $A=\mathcal D(1+1/a)^qn^{1/(q-1)}$. Since $\log A<\gamma$, $(1-\gamma)A\le1$; mixing with the fast branch and using $G\ge-H$, $n^{-1/(q-1)}=e^{-\rho/3}$, and the cap error yields
+\[
+R_T(c)\le a\rho/3+[1+(1-\gamma)qK]H+\gamma\sqrt{TL}/8+\rho/8192\le110\mathcal E
+\]
+(Appendix~\ref{app:dsecond}). The cancellation of $G$ requires taking the expectation over the branch coin.
+
+\paragraph{Dependence on the tolerance.}
+The choices $q-1=3\log(n)/\rho$ and $q\theta=\rho/3$ keep the multiplicative slack small enough that $\log A<\gamma$. They also give $C_{\mathrm d}=\Theta(q)$ and $k=\Lambda/\theta=3q\Lambda/\rho$. Thus $J=\Theta(kC_{\mathrm d})=\Theta(q^2\Lambda/\rho)$. To keep the disagreement probability of order $\rho$, the offset must absorb $J\sqrt{TL}/\rho$ in this analysis. In the regret bound the offset is multiplied by $1-e^{-\rho/3}\le\rho/3$, leaving order $q^2\Lambda\sqrt{TL}/\rho$, or $b^2\Lambda\sqrt{TL}/\rho^3$. Appendix~\ref{sec:lim} examines which of these costs are forced by these proof conditions; Appendix~\ref{app:versions} gives weaker variants.
+\section{The Small-\texorpdfstring{$\rho$}{rho} Regime and Lower Bounds}
+\label{sec:lower}
+Our specialization of the batched shrinking dartboard of \citet{asi2023} has a different tradeoff. Its only opportunities for disagreement are the boundaries between played blocks. For two experts, a matching lower bound identifies when this is enough. Appendix~\ref{app:mix-specs} gives a two-expert mixture with a $T^{2/3}$ term and a different dependence on $\rho$.
+\paragraph{Algorithm BSD.}\label{alg:bsd}
+Fix a block length $B$ and a learning rate $\eta$. Blocks are consecutive intervals of length $B$ (the last one possibly shorter), with lengths $b_j\le B$. Write $\lambda_j(i)$ for the cost of expert $i$ in block $j$, $S_0=0$, $S_j=\sum_{u\le j}\lambda_u$, and $t_j=\sum_{u\le j}b_u$. Let $p(S)_i\propto e^{-\eta S_i}$ be the Gibbs (Hedge) distribution. Choose a shared uniform expert $A_1$. For each block $j$, play $A_j$ throughout and observe $\lambda_j$. If another block follows, use fresh, block-indexed independent shared $V_j\sim\mathrm{Unif}[0,1]$ and $\tau_{j,i}\sim\mathrm{Exp}(1)$ to set
+\[
+A_{j+1}=\begin{cases}
+ A_j,&V_j\le e^{-\eta\lambda_j(A_j)},\\
+ \arg\min_i \tau_{j,i}/p(S_j)_i,&\text{otherwise}.
+\end{cases}
+\]
+
+Both runs reserve the same tape indices even for unused race variables.
+
+\begin{theorem}[Blocked shrinking dartboard]\label{thm:main}
+Let $n\ge2$, $T\ge1$, $\rho\in(0,1]$, and run Algorithm BSD with $B=\min\{T,\lceil\sqrt T/\rho\rceil\}$ and $\eta=\sqrt\rho/(2T^{3/4})$. It is adversarially $\rho$-replicable. For every cost sequence $c\in[0,1]^{n\times T}$,
+\[
+R_T(c)\le\min\Big\{T,\big(2\log n+\tfrac18\big)
+                                  T^{3/4}/\sqrt\rho\Big\}.
+\]
+\end{theorem}
+The block marginals are precisely those of Hedge on the block losses. Indeed, at a boundary the mass retained on each expert is proportional to its new Gibbs weight. Resampling from the new distribution restores the missing mass. This gives expected regret at most $(\log n)/\eta+\eta BT/8$. To bound disagreement, let $F_j$ denote agreement through the choice for block $j$. A first split at the next boundary requires different retention decisions, or two resamples whose shared race selects different experts. The probability of $F_j$ followed by mismatched retention is at most $\eta\sqrt{b_j/2}$. For the second, both runs resample with probability at most $\eta b_j$, and the following lemmas bound the expected race disagreement by $\eta\sqrt{t_j}$ after dropping the agreement indicator. Summing only over boundaries followed by another action gives $\eta T/\sqrt{2B}+\eta^2T^{3/2}<\rho$ when $B<T$. A single block gives exact replication. Appendix~\ref{app:bsd} proves both bounds.
+
+\begin{lemma}[Exponential-race coupling]\label{lem:race}
+Let $\tau_1,\ldots,\tau_n$ be independent $\mathrm{Exp}(1)$ clocks. For a distribution $p$ on $\{1,\ldots,n\}$, set $I(p)=\arg\min_i\tau_i/p_i$, with $\tau_i/0=\infty$. Then $I(p)$ has law $p$. For two distributions $p,p'$ using the same clocks,
+\[
+ \Pr[I(p)\ne I(p')]\le 2d/(1+d)\le2d,\qquad
+ d=\dtv(p,p')=\tfrac12\sum_i|p_i-p'_i|.
+\]
+Here $d$ is their total variation distance.
+\end{lemma}
+\begin{lemma}[Dimension-free Gibbs stability]\label{lem:gibbs}
+Fix $\eta\ge0$ and set $p(s)_i=e^{-\eta s_i}/\sum_j e^{-\eta s_j}$. Let $C(t),C'(t)$ be cumulative costs of $t$ independent rounds, from independent copies of the same (possibly non-identical) per-round laws on $[0,1]^n$. Then $\E_{c,c'}\,\dtv(p(C(t)),p(C'(t)))\le\eta\sqrt t/2$.
+\end{lemma}
+
+
+\begin{theorem}[Two experts]\label{thm:lb2}
+Let $n=2$ and $T^{-1/2}\le\rho\le0.06$. For every adversarially $\rho$-replicable learner there is an oblivious instance with independent Bernoulli costs on which
+\[
+\E_c R_T(c)\ge10^{-4}\min\Big\{\sqrt T/\rho^2,
+                                      T^{3/4}/\sqrt\rho\Big\}.
+\]
+\end{theorem}
+For the proof, give each epoch its own random mean gap between the two Bernoulli experts. Fixing the gaps gives a product law. Under the prior, tracking the sign of the current gap earns a gain, while the realized best fixed expert benefits from the absolute sum of the cost differences over all epochs. A score-function inequality bounds the gain of a deterministic continuation from history $h$ by its probability of disagreeing with itself on two fresh samples with the same gap. Even on agreeing action prefixes, the two actual histories $h,h'$ can differ. Fix the seed and the two histories. Given the common epoch gap, draw three independent epoch samples $X,Y,W$ and let $f_h$ denote the action path starting from $h$. The triangle inequality for disagreement and exchangeability of $X,W$ give
+\[
+ \Pr[f_h(X)\ne f_h(W)]\le 2\Pr[f_h(X)\ne f_{h'}(Y)].
+\]
+Average over the current gap and restrict to agreeing prefixes. The right-hand probability, weighted by the probability of reaching these histories, charges a first split in this epoch. The sum of such first-split probabilities is at most $\rho$. On prefixes that have already split, the trivial gain bound suffices. Appendix~\ref{app:lb2} combines the two charges with the realized comparator.
+\begin{corollary}[Proved minimax interval]\label{cor:tight}
+For $T^{-1/2}\le\rho\le\min\{T^{-1/6},0.06\}$,
+\[
+10^{-4}T^{3/4}/\sqrt\rho
+\le\mathcal R_2(T,\rho)\le2T^{3/4}/\sqrt\rho.
+\]
+The interval is nonempty if and only if the integer horizon satisfies $T\ge278$.
+\end{corollary}
+\begin{proof}
+On this interval the minimum in Theorem~\ref{thm:lb2} is $T^{3/4}/\sqrt\rho$. Theorem~\ref{thm:main} at $n=2$ gives the upper bound. Nonemptiness is equivalent to $T^{-1/2}\le0.06$, since $T^{-1/2}\le T^{-1/6}$ for $T\ge1$.
+\end{proof}
+For $\rho\in(T^{-1/6},0.06]$, Theorem~\ref{thm:lb2} instead gives the $\sqrt T/\rho^2$ scale. Figure~\ref{fig:rates} shows how the two-expert bounds vary with tolerance. Ignoring constants and logarithms, the uncapped bounds in Theorems~\ref{thm:headline} and~\ref{thm:main} cross at $\rho=T^{-1/10}$. The two-expert MIX bound of Appendix~\ref{app:mix-specs} improves on both exponents between $T^{-1/6}$ and $T^{-1/12}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.93\linewidth]{two_expert_rates.pdf}
+\caption{Powers of $T$ in the two-expert bounds, suppressing constants and logarithms. The solid line gives the least of the upper exponents from Theorem~\ref{thm:headline}, MIX (Theorem~\ref{thm:mix}) and BSD (Theorem~\ref{thm:main}), in that order from left to right. The dashed line gives Theorem~\ref{thm:lb2} on its domain $T^{-1/2}\le\rho\le0.06$. We use $T=2^{60}$ to locate its left endpoint $\log(1/0.06)/\log T$. Dots mark this endpoint and the switch from Theorem~\ref{thm:headline} to MIX at $\alpha=1/12$. The shaded closed interval is where Corollary~\ref{cor:tight} proves a match up to constants.}
+\label{fig:rates}
+\end{figure}
+
+\begin{theorem}[Many experts; independent derivation]\label{thm:lb}
+Let $n\ge2$, $T\ge1$ and $0<\rho\le1/4$. For every adversarially $\rho$-replicable experts learner there is an oblivious instance with costs in $\{0,1\}$ on which
+\[
+\E_c R_T(c)\ge\frac{c_0}{1024}\min\Big\{T,
+        \sqrt T(\log_2n)^{3/2}/\rho\Big\},\qquad c_0=\frac{\sqrt3}{128}.
+\]
+\end{theorem}
+Appendix~\ref{app:lb} gives the independent derivation using a product of thresholds and the phantom-run argument of \citet[Lemma~18]{banihashem2026}. Experts indexed by sign vectors permit a single fixed expert to be optimal in every coordinate epoch, avoiding the comparator loss that invalidates a direct reduction to two experts. The upper bound of Theorem~\ref{thm:headline} carries the factor $\log^2(2n)\sqrt{\log(4nT)}$, so the dependence on $n$ of our upper and lower bounds differs by a power of $\log n$.
+\section{Conclusion and Open Questions}
+\label{sec:disc}
+A learner can afford to follow the data closely on a shared branch of probability below $\rho$. On that branch beating the best fixed expert pays for the excess loss of a more stable branch. The cancellation holds for signed expected regret. It leaves open both the strict $O(\sqrt T)$ question at fixed $n,\rho$ and the possibility of near-square-root regret with high probability. For two experts, a bound matching $\sqrt T/\rho^2$ uniformly on $(T^{-1/6},0.06]$, when nonempty, remains open. For many experts the upper and lower bounds also differ by a power of $\log n$.
+
+One way to look beyond a prescribed branch structure would be to enumerate deterministic causal policies for two experts, binary costs and a short horizon. A shared seed selects a policy. For any product law on a finite grid, disagreement is linear in the policy probabilities, as is regret on each fixed stream. For weights $w_\pi$, the constraint at law $D$ is $\sum_\pi w_\pi\Pr_{c,c'\sim D}[\pi(c)\ne\pi(c')]\le\rho$, with $c,c'$ independent. Minimizing worst-case regret over all binary streams subject to these grid constraints gives a lower bound on $\mathcal R_2(T,\rho)$, since every learner feasible for the full problem induces a feasible mixture on binary histories. The number of deterministic policies grows doubly exponentially in $T$. An optimal mixture would still need an off-grid replication proof and an extension to real-valued costs to yield an upper bound for the full model. We have not run this computation.
+
+A different proof might charge only the first unequal \emph{played action}. One run can refresh and reselect the expert that the other retains. Equal actions at that round leave different internal histories, so a proof must control their later choices. Checkpointing survivor products or using fresh hazards would likewise require a coupling valid for drifting product laws. Appendix~\ref{sec:lim} gives obstructions for particular rules and certificates, including checkpoint results on restricted instance families.
+\label{main-text-end}
+\clearpage
+\begin{thebibliography}{99}
+\bibitem[Ahmadi et~al.(2025)]{abb25} S.~Ahmadi, S.~Bhandari, and A.~Blum. Replicable online learning. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025. arXiv:2411.13730v1. The cited Theorems~4.1, H.1, I.2, and~I.3 in the proceedings correspond to Theorems~4.6, 6.1, 7.2, and~7.3 in arXiv v1.
+\bibitem[Ahn et~al.(2022)]{ahn2022} K.~Ahn, P.~Jain, Z.~Ji, S.~Kale, P.~Netrapalli, and G.~I. Shamir. Reproducibility in optimization: Theoretical framework and limits. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+\bibitem[Altschuler and Talwar(2018)]{altschuler2018} J.~Altschuler and K.~Talwar. Online learning over a finite action set with limited switching. In \emph{Conference on Learning Theory (COLT)}, PMLR 75:1569--1573, 2018. Full version: \emph{Mathematics of Operations Research}, 46(1):179--203, 2021. arXiv:1803.01548.
+\bibitem[Asi et~al.(2023)]{asi2023} H.~Asi, V.~Feldman, T.~Koren, and K.~Talwar. Private online prediction from experts: Separations and faster rates. In \emph{Conference on Learning Theory (COLT)}, PMLR 195:674--699, 2023.
+\bibitem[Baker(2016)]{baker2016} M.~Baker. 1,500 scientists lift the lid on reproducibility. \emph{Nature}, 533(7604):452--454, 2016.
+\bibitem[Banihashem et~al.(2026)]{banihashem2026} K.~Banihashem, M.~Bateni, H.~Esfandiari, S.~Goudarzi, and M.~Hajiaghayi. Replicable composition. arXiv:2604.10423, 2026.
+\bibitem[Bavarian et~al.(2020)]{bavarian2016} M.~Bavarian, B.~Ghazi, E.~Haramaty, P.~Kamath, R.~L. Rivest, and M.~Sudan. Optimality of correlated sampling strategies. \emph{Theory of Computing}, 16(12):1--18, 2020. arXiv:1612.01041.
+\bibitem[Blondal et~al.(2025)]{blondal2025} A.~Blondal, S.~Gao, H.~Hatami, and P.~Hatami. Stability and list-replicability for agnostic learners. In \emph{Conference on Learning Theory (COLT)}, PMLR 291:380--400, 2025.
+\bibitem[Bollini et~al.(2026)]{bollini2026} M.~Bollini, G.~Genalti, F.~E. Stradi, M.~Castiglioni, and A.~Marchesi. Replicable constrained bandits. arXiv:2602.14580, 2026.
+\bibitem[Bun et~al.(2023)]{bun2023} M.~Bun, M.~Gaboardi, M.~Hopkins, R.~Impagliazzo, R.~Lei, T.~Pitassi, S.~Sivakumar, and J.~Sorrell. Stability is stable: Connections between replicability, privacy, and adaptive generalization. In \emph{Symposium on Theory of Computing (STOC)}, pages 520--527, 2023.
+\bibitem[Cesa-Bianchi and Lugosi(2006)]{cesabianchi2006} N.~Cesa-Bianchi and G.~Lugosi. \emph{Prediction, Learning, and Games}. Cambridge University Press, 2006.
+\bibitem[Deb et~al.(2026a)]{deb2026dueling} R.~Deb, A.~Saha, U.~Ghai, K.~Singh, and A.~Banerjee. Replicable dueling bandits. arXiv:2610.20908, 2026.
+\bibitem[Deb et~al.(2026b)]{deb2026ucb} R.~Deb, U.~Ghai, K.~Singh, and A.~Banerjee. Replicable bandits with {UCB} based exploration. arXiv:2604.20024, 2026.
+\bibitem[Dekel et~al.(2014)]{dekel2014} O.~Dekel, J.~Ding, T.~Koren, and Y.~Peres. Bandits with switching costs: $T^{2/3}$ regret. In \emph{Symposium on Theory of Computing (STOC)}, pages 459--467, 2014.
+\bibitem[Dmitriev et~al.(2024)]{dmitriev2024} D.~Dmitriev, K.~Szab\'o, and A.~Sanyal. On the growth of mistakes in differentially private online learning: A lower bound perspective. In \emph{Conference on Learning Theory (COLT)}, PMLR 247:1379--1398, 2024.
+\bibitem[Eaton et~al.(2023)]{eaton2023} E.~Eaton, M.~Hussing, M.~Kearns, and J.~Sorrell. Replicable reinforcement learning. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023. arXiv:2305.15284.
+\bibitem[Esfandiari et~al.(2023a)]{esfandiari2023bandits} H.~Esfandiari, A.~Kalavasis, A.~Karbasi, A.~Krause, V.~Mirrokni, and G.~Velegkas. Replicable bandits. In \emph{International Conference on Learning Representations (ICLR)}, 2023. arXiv:2210.01898.
+\bibitem[Esfandiari et~al.(2023b)]{esfandiari2023clustering} H.~Esfandiari, A.~Karbasi, V.~Mirrokni, G.~Velegkas, and F.~Zhou. Replicable clustering. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023. arXiv:2302.10359.
+\bibitem[Freund and Schapire(1997)]{freund1997} Y.~Freund and R.~E. Schapire. A decision-theoretic generalization of on-line learning and an application to boosting. \emph{Journal of Computer and System Sciences}, 55(1):119--139, 1997.
+\bibitem[Geulen et~al.(2010)]{geulen2010} S.~Geulen, B.~V\"ocking, and M.~Winkler. Regret minimization for online buffering problems using the weighted majority algorithm. In \emph{Conference on Learning Theory (COLT)}, 2010.
+\bibitem[Ghazi et~al.(2021)]{ghazi2021} B.~Ghazi, R.~Kumar, and P.~Manurangsi. User-level differentially private learning via correlated sampling. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 34:20172--20184, 2021.
+\bibitem[Herbster and Warmuth(1998)]{herbster1998} M.~Herbster and M.~K. Warmuth. Tracking the best expert. \emph{Machine Learning}, 32(2):151--178, 1998. doi:10.1023/A:1007424614876.
+\bibitem[Impagliazzo et~al.(2022)]{impagliazzo2022} R.~Impagliazzo, R.~Lei, T.~Pitassi, and J.~Sorrell. Reproducibility in learning. In \emph{Symposium on Theory of Computing (STOC)}, pages 818--831, 2022. arXiv:2201.08430.
+\bibitem[Kalai and Vempala(2005)]{kalai2005} A.~Kalai and S.~Vempala. Efficient algorithms for online decision problems. \emph{Journal of Computer and System Sciences}, 71(3):291--307, 2005.
+\bibitem[Kalavasis et~al.(2023)]{kalavasis2023} A.~Kalavasis, A.~Karbasi, S.~Moran, and G.~Velegkas. Statistical indistinguishability of learning algorithms. In \emph{International Conference on Machine Learning (ICML)}, PMLR 202:15586--15622, 2023.
+\bibitem[Kalavasis et~al.(2024)]{kalavasis2024} A.~Kalavasis, A.~Karbasi, K.~G. Larsen, G.~Velegkas, and F.~Zhou. Replicable learning of large-margin halfspaces. In \emph{International Conference on Machine Learning (ICML)}, PMLR 235:22861--22878, 2024. arXiv:2402.13857.
+\bibitem[Karbasi et~al.(2023)]{karbasi2023} A.~Karbasi, G.~Velegkas, L.~F. Yang, and F.~Zhou. Replicability in reinforcement learning. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\bibitem[Littlestone and Warmuth(1994)]{littlestone1994} N.~Littlestone and M.~K. Warmuth. The weighted majority algorithm. \emph{Information and Computation}, 108(2):212--261, 1994.
+\bibitem[Prajapati(2026a)]{prajapati22} J.~Prajapati. Near-square-root regret for adversarially replicable experts. Unrefereed manuscript, 22 October 2026. Released 28 October 2026 (KST) as commit \texttt{e7b8f9d} of the public repository \url{https://github.com/infinityscroll/replicable-online-learning}.
+\bibitem[Prajapati(2026b)]{prajapati26} J.~Prajapati. Separating iid and time-varying replication in online learning. Unrefereed manuscript, 26 October 2026. Released 28 October 2026 (KST) as commit \texttt{e7b8f9d} of the public repository \url{https://github.com/infinityscroll/replicable-online-learning}.
+\bibitem[Zhang et~al.(2025)]{zhang2024} K.~W. Zhang, N.~Closser, A.~L. Trella, and S.~A. Murphy. Replicable bandits for digital health interventions. \emph{Statistical Science}, 40(4):671--691, 2025. arXiv:2407.15377.
+\end{thebibliography}
+
+\appendix
+\numberwithin{equation}{section}
+
+\input{main_bound_proof}
+\input{supporting_algorithms}
+\input{dartboard_lemmas}
+\input{mixture_proofs}
+\input{two_expert_lower_bound}
+\input{many_expert_lower_bound}
+\input{limitations}
+\input{limitation_proofs}
+
+
+
+\end{document}

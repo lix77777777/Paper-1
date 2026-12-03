@@ -1,0 +1,52 @@
+\section{The MIX algorithms}\label{app:mix-specs}
+MIX is a supporting result recorded here for comparison. At fixed tolerance Theorem~\ref{thm:headline} has a smaller horizon exponent; Figure~\ref{fig:rates} shows why MIX is relevant when the tolerance varies.
+\paragraph{Algorithm (MIX, $n=2$).} Let $B=\lceil T^{2/3}\rceil$, partition the horizon into $J_{\mathrm b}=\lceil T/B\rceil$ consecutive blocks of at most $B$ rounds, and let $d_j$ be the block-$j$ cost of expert 1 minus that of expert 2. Define \emph{relative} block losses $\lambda_j=((d_j)_+,(-d_j)_+)$, $S_0=0$, $S_j=\sum_{u\le j}\lambda_u$, $q=1+16/\rho$ and $a=\frac{32q}\rho\big(B+T/\sqrt B+q\sqrt T\log(2T)\big)$. At time $0$ a shared coin selects:
+\begin{itemize}
+\item with probability $1-\rho/2$, the \emph{slow} component: initialize the expert uniformly, then use a shrinking dartboard with polynomial weights $p_i(S)\propto(a+S_i)^{-q}$. It holds its expert within each block, retains expert $i$ after block $j$ with probability $\big((a+S_{j-1}(i))/(a+S_{j-1}(i)+\lambda_j(i))\big)^q$ using a shared uniform, and otherwise resamples from $p(S_j)$ with a shared uniform; all uniforms are fresh and indexed by block;
+\item with probability $\rho/2$, the \emph{fast} component: Hedge restarted uniformly at the start of each block of length $b_j$, sampling each round with learning rate $\sqrt{8\log(2)/b_j}$.
+\end{itemize}
+
+\begin{theorem}\label{thm:mix}
+For $n=2$, every $T\ge1$ and $\rho\in(0,1]$, MIX is adversarially $\rho$-replicable and, for every cost sequence $c$,
+\[
+R_T(c)\ \le\ \min\Big\{T,\ \frac{193\,T^{2/3}}{\rho}+\frac{1088\,\sqrt T\log(2T)}{\rho^2}\Big\}.
+\]
+\end{theorem}
+\paragraph{$n$ experts (proof sketch only).} We sketch an extension to $n$ experts whose proposed replicability analysis would remove the $\log T$; its replication guarantee and constants are not established here as a theorem. Let $h=\log(2n)$, $q=1+16h/\rho$ and $a=\frac{32q}{\rho}(B+T/\sqrt B+q\sqrt T)$, with relative block losses $\lambda_j(i)=C^{(j)}_i-\min_u C^{(j)}_u$ ($C^{(j)}$ the block-$j$ cost vector). The slow branch retains expert $i$ after block $j$ iff $V_j\le\big((a+S_{j-1}(i))/(a+S_j(i))\big)^q$ and otherwise resamples from $p(S_j)$ by an exponential race $\arg\min_i \tau_{j,i}/p_i(S_j)$ with fresh $\tau_j\sim\mathrm{Exp}(1)^n$; $V_j,\tau_j$ are indexed by block. The fast branch runs Hedge restarted each block with $\eta_j=\sqrt{8\log n/b_j}$.
+\begin{remark}[Sketch only; not claimed as a theorem]\label{thm:mixn}
+We expect that for every $n\ge2$, $T\ge1$ and $\rho\in(0,1]$ this algorithm is adversarially $\rho$-replicable and, for every cost sequence $c$,
+\[
+R_T(c)\ \le\ \min\Big\{T,\ \frac{111\,T^{2/3}\log(2n)}{\rho}+\frac{615\,\sqrt T\log^2(2n)}{\rho^2}\Big\}.
+\]
+The regret half follows as in Appendix~\ref{app:mix}; for replicability we give only the sketch below, which does not derive every constant. No other result in this paper uses this remark.
+\end{remark}
+\subsection{Proof of Theorem~\ref{thm:mix}}\label{app:mix}
+Let $A_j$ be the slow action in block $j$. Write $F(S)=(\sum_i(a+S_i)^{1-q})^{-1/(q-1)}$, $S_*=\min_i S_{J_{\mathrm b}}(i)$ and $x_i=a+S_i$, $W(S)=\sum_ix_i^{-q}$ and $p_i=x_i^{-q}/W$; $M^{\mathrm{b}}=\sum_j\min_iC^{(j)}_i$, where $C^{(j)}_i$ is the block-$j$ cost. Since $C^{(j)}_i=\min_u C^{(j)}_u+\lambda_j(i)$, any algorithm that holds its expert within blocks has loss $M^{\mathrm{b}}+\sum_j\lambda_j(A_j)$, and the comparator is $M^{\mathrm{b}}+S_*$.
+
+\emph{Marginals.} Retained mass on $i$ is $p_i(S_{j-1})\,(x_i(S_{j-1})/x_i(S_j))^q=x_i(S_j)^{-q}/W(S_{j-1})$; resampling supplies the remaining $1-W(S_j)/W(S_{j-1})$ times $p(S_j)$. So $A_{j+1}\sim p(S_j)$ for every fixed cost sequence.
+
+\emph{Potential inequality.} $\partial_iF=F^qx_i^{-q}$, and by the power-mean inequality $\sum_i\partial_iF\ge2^{-1/(q-1)}$, with equality when the two coordinates coincide. Since $W$ is nonincreasing along $S+u\lambda $ and $\lambda_i\le B$, $p_i(S)\le(1+B/a)^qp_i(S+u\lambda )$. Integrating $\nabla F\cdot\lambda $ along the segment,
+$p(S)\cdot\lambda \le A\,[F(S+\lambda )-F(S)]$ with $A=(1+B/a)^q2^{1/(q-1)}$.
+
+\emph{Slow regret.} Summing, $\E\sum_j\lambda_j(A_j)\le A[F(S_{J_{\mathrm b}})-F(0)]$. Keeping only the largest term of the sum defining $F$ gives $F(S_{J_{\mathrm b}})\le a+S_*$, and $F(0)=a2^{-1/(q-1)}$. With $a\ge16qB/\rho$ we have $A\le\exp((1+\log2)\rho/16)$, so $A-1\le\rho/4$ and $Aa(1-2^{-\rho/16})\le2a/q$. Hence $R_{\mathrm{slow}}\le\frac\rho4S_*+\frac{2a}q$.
+
+\emph{Fast regret.} Hedge restarted in block $j$ pays at most $\sqrt{b_j\log(2)/2}$ against its best expert. Since $J_{\mathrm b}\le2T/B$, Cauchy--Schwarz gives $\sum_j\sqrt{b_j}\le\sqrt{J_{\mathrm b}T}\le\sqrt2 T/\sqrt B$. Its expected loss is therefore at most $M^{\mathrm{b}}+\sqrt{\log2}\,T/\sqrt B$, so $R_{\mathrm{fast}}\le-S_*+\sqrt{\log2}\,T/\sqrt B$.
+
+\emph{Mixture.} The coin is independent of the costs, and both bounds hold for the same realized cost sequence. So $R_T(c)\le\big((1-\frac\rho2)\frac\rho4-\frac\rho2\big)S_*+\frac{2a}q+\frac\rho2\sqrt{\log2}\,T/\sqrt B\le\frac{2a}q+0.42\,\rho T/\sqrt B$, where $B\le2T^{2/3}$, $T/\sqrt B\le T^{2/3}$ and $q\le17/\rho$. Substitution gives the constants $193$ and $1088$.
+
+\emph{Replicability.} The fast branch costs at most $\rho/2$. Put $\Delta=\max_{i,j}|S_j(i)-S_j'(i)|$. For the slow branch, each $S_j(i)-S'_j(i)$ is a sum of independent mean-zero block terms with variance at most $2T$ in total ($x\mapsto x_+$ is $1$-Lipschitz), so Doob's $L^2$ inequality gives $\E\Delta\le4\sqrt T$, and $\Pr[\Delta>a/2]\le8\sqrt T/a$. Also $\sum_j\E|d_j-d'_j|\le\sum_j\sqrt{2b_j}\le2T/\sqrt B$. Condition on both cost sequences with $\Delta\le a/2$, and suppose the runs agree on expert $i$ before block $j$'s decision. With $g(s,\lambda )=(1+\lambda /(a+s))^{-q}$ we have $|\partial_\lambda  g|\le q/a$ and $|\partial_sg|\le q\lambda /(a+\xi)^2$ with $a+\xi\ge(a+s)/2$, so the retention probabilities differ by at most $\frac qa|d_j-d'_j|+4q\Delta\,\lambda_j(i)/(a+S_{j-1}(i))^2$. Because $\lambda_j\le B\le a$, $\lambda_j/x_{j-1}^2\le(1+B/a)(1/x_{j-1}-1/x_j)$, so the second term sums to at most $16q\Delta/a$ over blocks and experts. Both runs resample with probability at most $1-r\le q\lambda_j(i)/(a+S_{j-1}(i))$, which sums to at most $4q\log(1+T/a)$. Given that, the shared-uniform resampling disagrees with probability at most $|p_1(S_j)-p_1(S'_j)|\le q\Delta/(2a)$, since $p_1=\sigma(q\log(x_2/x_1))$. The uniforms are fresh and independent of the costs. Summing first-disagreement probabilities and taking expectations,
+\[\Pr[\text{slow transcripts differ}]\le\frac{2qT}{a\sqrt B}+\big(64q+8q^2\log(1+\tfrac Ta)+8\big)\frac{\sqrt T}a\le\frac\rho2\]
+for the stated $a$. In total the failure probability is at most $\rho/2+(1-\rho/2)\rho/2\le\rho$.\hfill$\square$
+
+\subsection{Sketch for Remark~\ref{thm:mixn}}\label{app:mixn}
+We give only a proof sketch, listing the steps that differ from Appendix~\ref{app:mix}. Write $x_{j,i}=a+S_j(i)$, $W_j=\sum_ix_{j,i}^{-q}$, $b_j$ the length of block $j$.
+
+\emph{Marginals.} Conditionally on the costs, the block-$j$ expert has law $p(S_{j-1})$: the identity $p_{j-1,i}r_{j,i}+(1-W_j/W_{j-1})p_{j,i}=p_{j,i}$ with $r_{j,i}=(x_{j-1,i}/x_{j,i})^q$ holds coordinatewise.
+
+\emph{Regret.} With $F(x)=(\sum_ix_i^{1-q})^{-1/(q-1)}$ one has $\partial_iF=(\sum_j\partial_jF)p_i$, and the power-mean inequality gives $\sum_j\partial_jF\ge n^{-1/(q-1)}$. Integrating along each block increment ($\lambda \ge0$, $\lambda_i/x_i\le B/a$) gives slow regret at most $(A-1)S_*+Aa(1-n^{-1/(q-1)})$ with $\log A\le3\rho/32$, so $A-1\le0.103\rho$ and the additive term is at most $0.0687\,a\rho$. Block-restarted Hedge has regret at most $-S_*+T^{2/3}\sqrt{\log n}$ against the same realized comparator $M^{\mathrm{b}}+S_*$, and the coefficient $(1-\rho/2)(A-1)-\rho/2$ of $S_*$ is negative.
+
+\emph{Remaining replication estimate.} A shared exponential race charges at most $2\dtv(p,p')$ conditional on a common resampling opportunity. To sum these charges without a logarithm in $T$, one can try to telescope the hazard against the inverse shifted costs. For example, on the mean relative-cost histories let $\bar W_j=\sum_i(a+\E S_j(i))^{-q}$ and $H_j=1-\bar W_j/\bar W_{j-1}$. Concavity gives
+\[
+ H_j\bar W_{j-1}^{1/q}\le q(\bar W_{j-1}^{1/q}-\bar W_j^{1/q}).
+\]
+This controls a deterministic sum. Passing from the noisy histories at the first mismatch to that sum with the required constants remains the unproved part of Remark~\ref{thm:mixn}.

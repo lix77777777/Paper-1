@@ -1,0 +1,612 @@
+\section{Supporting square-root algorithms and proofs}\label{app:versions}
+We record these earlier variants as supporting results. They illustrate the parameter budgets in Appendix~\ref{sec:lim} and the role of the replacement sampler. Theorem~\ref{thm:headline} improves their bounds. All parameters in this appendix are local to the variant being specified.
+\subsection{Supporting statements and SQRT specification}\label{app:sqrt-specs}
+\paragraph{Algorithm (SQRT, $n=2$).} Let $K=\log(4T)$, $\eta=T^{-1/2}$, $\alpha=(2T)^{-1}$, $q=1+64/\rho$, $\theta=\rho/(64q)$ and $a=2^{22}q^2\sqrt T K^{5/2}/\rho^3$ ($=1024\sqrt TK^{5/2}/(\rho\theta^2)$). Let $v_t$ be the (deterministic) fixed-share Hedge distribution with rate $\eta$ and share $\alpha$, $m_t=-\eta^{-1}\log\sum_iv_t(i)e^{-\eta c_t(i)}$ its mix loss, $M_t=\sum_{r\le t}m_r$, $X_i(t)=C_i(t)-M_t$ and $U_i(t)=\max_{s\le t}X_i(s)$. Put $p_i(U)\propto(a+U_i)^{-q}$. A shared coin selects:
+\begin{itemize}
+\item with probability $1-\rho/2$, the \emph{slow} component: sample from $p(U(0))$ and set $s=0$. At each $t<T$, compute $g_t=\max_i\log((a+U_i(t))/(a+U_i(s)))$. With probability $h(g_t)=\min\{1,\exp(2K(g_t/\theta-1))\}$, draw a fresh expert from $p(U(t))$ and set $s=t$. Tests and draws use shared uniforms indexed by round;
+\item with probability $\rho/2$, fixed-share Hedge.
+\end{itemize}
+
+\begin{theorem}[Two experts, $\rho^{-4}$]\label{thm:sqrt}
+For $n=2$, every $T\ge1$ and $\rho\in(0,1]$, SQRT is adversarially $\rho$-replicable and, for every cost sequence $c$,
+\[
+R_T(c)\ \le\ \min\Big\{T,\ 5.5\cdot10^{8}\,\frac{\sqrt T\,\log^{5/2}(4T)}{\rho^4}\Big\}.
+\]
+More precisely, the two runs disagree with probability at most $0.68\rho$.
+\end{theorem}
+The variant of Theorem~\ref{thm:sqrt3} uses the same refresh rule and the parameters in Appendix~\ref{app:sqrt3}.
+\begin{theorem}[Two experts, $\rho^{-3}$]\label{thm:sqrt3}
+For $n=2$, every $T\ge1$ and $\rho\in(0,1]$, this variant is adversarially $\rho$-replicable (the slow branch fails with probability at most $0.08\rho$) and, for every cost sequence $c$,
+\[
+R_T(c)\le\min\Big\{T,\ 10^7\,\frac{\sqrt T\,\log^{5/2}(4T)}{\rho^3}\Big\}.
+\]
+\end{theorem}
+The candidate-stream algorithm and the exact sampler are specified in Appendix~\ref{app:sqrtn}; their guarantees are stated here.
+\begin{theorem}[$n$ experts, candidate stream]\label{thm:sqrtn}
+For every $n\ge2$, $T\ge1$ and $\rho\in(0,1]$, this algorithm is adversarially $\rho$-replicable (disagreement at most $11\rho/16$) and, for every cost stream $c$,
+\[
+R_T(c)\le\min\Big\{T,\ 10^6\,\frac{\sqrt T\,\log^2(2n)\,\log^{5/2}(4nT)}{\rho^3}\Big\}.
+\]
+\end{theorem}
+\begin{theorem}[$n$ experts, exact sampler]\label{thm:sqrteff}
+For every $n\ge2$, $T\ge1$ and $\rho\in(0,1]$, the algorithm of Theorem~\ref{thm:sqrtn} with this sampler is adversarially $\rho$-replicable (disagreement at most $7\rho/8$), satisfies the regret bound of Theorem~\ref{thm:sqrtn}, and runs in expected amortized time $O(n+\log(n)\log(nT)/\rho)$ per round (worst case $O((n+T)\log(2T/\rho))$), with $O(nT)$ memory.
+\end{theorem}
+
+\subsection{Proof of Theorem~\ref{thm:sqrt} (SQRT with two experts)}\label{app:sqrt}
+Use the SQRT specification in Appendix~\ref{app:sqrt-specs}; $C_i(t)=\sum_{r\le t}c_r(i)$.
+
+\paragraph{Step 1: tracking baseline.} For $s<t$ the fixed-share path mixture gives conditional probability at least $(\alpha/2)(1-\alpha)^{t-s-1}$ to staying on expert $i$ throughout $(s,t]$; its negative logarithm divided by $\eta$ is at most $H=\sqrt T(K+1)$. Hence, for every realized sequence,
+\begin{equation}\label{eq:fs}
+M_t-M_s\le C_i(t)-C_i(s)+H,\qquad \textstyle\sum_tv_t\cdot c_t\le M_T+\sqrt T/8,
+\end{equation}
+the second by Hoeffding's lemma. Consequently $0\le U_i(t)-X_i(t)=\max_{s\le t}\{M_t-M_s-C_i(t)+C_i(s)\}\le H$, $U_i$ is nondecreasing, and $0\le U_i(t)-U_i(t-1)\le1$.
+
+\paragraph{Step 2: marginals.} The tests and the draws use independent shared uniforms, and given the costs and the last refresh time, the hazard is independent of the action draws. Conditionally on the costs and the schedule, the round-$t$ expert has law $P_t=p(U(s))$, where $s<t$ is the latest refresh. Since $h(g)=1$ for $g\ge\theta$, every unrefreshed log ratio is below $\theta$, and normalizing the weights gives $P_t(i)\le e^{q\theta}p_i(U(t-1))$.
+
+\paragraph{Step 3: potential.} Let $F(U)=(\sum_i(a+U_i)^{1-q})^{-1/(q-1)}$. Then $\partial_iF=F^q(a+U_i)^{-q}=(\sum_j\partial_jF)\,p_i$ and $\sum_j\partial_jF\ge2^{-1/(q-1)}$. Integrating along each unit increment and using Step 2 and $\Delta U\ge0$,
+\[
+\textstyle\sum_tP_t\cdot\Delta U(t)\le A\min_iU_i(T)+\frac{2a}q,\qquad A=e^{q\theta}(1+1/a)^q2^{1/(q-1)},
+\]
+and $\log A\le(2+\log2)\rho/64$, so $A-1\le0.044\rho\le\rho/4$.
+
+\paragraph{Step 4: regret.} For two experts $\|dp\|_1\le\frac q2\sum_id\log(a+U_i)$ along nondecreasing paths, so $\sum_{t<T}\|P_{t+1}-P_t\|_1\le q\log(1+T/a)\le qK$. Write $E_i=U_i-X_i\in[0,H]$. By summation by parts (the boundary term $-P_T\cdot E(T)$ is nonpositive),
+\[
+\E[C_{\mathrm{slow}}\mid c,\text{schedule}]-M_T=\textstyle\sum_tP_t\cdot\Delta U(t)-\sum_tP_t\cdot\Delta E(t)\le\sum_tP_t\cdot\Delta U(t)+HqK.
+\]
+With $G=\min_iC_i(T)-M_T\ge-H$ and $\min_iU_i(T)\le G+H$ we get $R_{\mathrm{slow}}\le(A-1)G+2a/q+(A+qK)H$, and \eqref{eq:fs} gives $R_{\mathrm{fast}}\le-G+\sqrt T/8$. The coefficient $(1-\rho/2)(A-1)-\rho/2$ of $G$ is in $[-\rho/2,0]$, so
+\[
+R_T(c)\le\frac{2a}q+(2+qK)H+\frac{\rho\sqrt T}{16}=O\Big(\frac{\sqrt T\log^{5/2}(4T)}{\rho^4}\Big),
+\]
+since $q=O(1/\rho)$ and $\theta=\Theta(\rho^2)$.
+
+\paragraph{Step 5: concentration.} Let $\Delta=\max_{t,i}|X_i(t)-X'_i(t)|$ for two independent cost sequences. Changing one cost vector changes every path loss by at most one, hence $M_t$ by at most one and $X_i(t)$ by at most two. Bounded differences applied directly to $X_i(t)-X'_i(t)$, a function of $2t$ independent vectors with sensitivity two, and a union bound give $\Pr(\Delta>u)\le4Te^{-u^2/(4T)}$ and $\E\Delta\le4\sqrt{TK}$. Also $\max_{t,i}|U_i(t)-U'_i(t)|\le\Delta$.
+
+\paragraph{Step 6: refresh count.} A refresh with $g_t\ge\theta/2$ consumes at least $\theta/2$ of the total growth $\sum_i\log(1+T/a)$ of $\sum_i\log(a+U_i)$, so there are at most $\frac4\theta\log(1+T/a)$ of them; every other test refreshes with probability at most $e^{-K}=1/(4T)$. Hence, conditionally on either cost sequence, the expected number of refreshes is $\E N_{\mathrm{ref}}\le N_{\mathrm{ref},0}=1+4K/\theta$.
+
+\paragraph{Step 7: first disagreement.} Fix both cost sequences. Until the first disagreement of the schedules the anchors $s$ agree, so $|g_t-g'_t|\le2\Delta/a$; since $\log h$ is $(2K/\theta)$-Lipschitz, $|h(g_t)-h(g'_t)|\le\kappa\max\{h(g_t),h(g'_t)\}$ with $\kappa=4K\Delta/(a\theta)$. Stopping at the first disagreement and summing, the schedules differ with probability at most $\kappa(\E N_{\mathrm{ref}}+\E N_{\mathrm{ref}}')\le2\kappa N_{\mathrm{ref},0}$, because the sum of the hazards along a run has expectation equal to its expected number of refreshes. At a common refresh, shared-uniform sampling disagrees with probability at most $|p_1(U)-p_1(U')|\le q\Delta/a$. Therefore
+\[
+\Pr(\text{slow transcripts differ}\mid c,c')\le\frac{\Delta N_{\mathrm{ref},0}}a\Big(\frac{8K}\theta+q\Big)\le\frac{45K^2\Delta}{a\theta^2},
+\]
+and taking expectations with Step 5 and the choice of $a$, this is at most $180\sqrt TK^{5/2}/(a\theta^2)=180\rho/1024<0.18\rho$. The shared branch coin adds at most $\rho/2$, so the total failure probability is at most $0.68\rho$. For the constant in the regret bound, $a=2^{22}q^2\sqrt TK^{5/2}/\rho^3$ gives $2a/q=2^{23}q\sqrt TK^{5/2}/\rho^3\le65\cdot2^{23}\sqrt TK^{5/2}/\rho^4$. For the tracking term,
+\[
+ \frac{(2+qK)H\rho}{\sqrt T K^{5/2}}
+ \le \frac{(2+65K)(K+1)}{K^{5/2}}<98.
+\]
+The last ratio decreases for $K>0$ and is less than $98$ at $K=\log4$. Including the fast-branch remainder gives $65\cdot2^{23}+98+1/16<5.5\cdot10^8$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:sqrt3} (second two-expert variant)}\label{app:sqrt3}
+Use the notation of Appendix~\ref{app:sqrt}: $X_i(t)=C_i(t)-M_t$, $U_i(t)=\max_{0\le r\le t}X_i(r)$, and $E_i=U_i-X_i$. Throughout, $T\ge1$ and $0<\rho\le1$. Set
+\[
+\begin{gathered}
+K=\log(4T),\qquad \alpha=\frac{1}{2T},\qquad
+q=1+\frac{64}{\rho},\qquad
+\theta=\frac{\rho^2}{64(\rho+64)},\\
+\eta=\frac{K+1}{\sqrt{T\theta}},\qquad
+\gamma=\frac{\rho}{2},\qquad
+a=2^{19}q^{3/2}\sqrt T K^{5/2}\rho^{-5/2},\\
+h(g)=\min\{1,\exp((2K/\theta)(g-\theta))\}.
+\end{gathered}
+\]
+These parameters give
+\[
+q-1=\frac{64}{\rho},\qquad
+a\theta^{3/2}=\frac{2^{10}\sqrt T K^{5/2}}{\rho},
+\]
+and
+\[
+a\theta\ge1,\qquad q\theta=\rho/64,\qquad
+\sqrt\theta\le1/64,\qquad q\sqrt\theta=\sqrt{\rho+64}/8\le\sqrt{65}/8,\qquad K>1.
+\]
+
+\paragraph{Step 1: tracking baseline.}
+The fixed-share path mixture assigns conditional probability at least $(\alpha/2)(1-\alpha)^{t-s-1}$ to staying on expert $i$ throughout $(s,t]$. Its negative logarithm is at most $K+1$, since $\log(2/\alpha)=K$ and
+$(T-1)(-\log(1-\alpha))\le(T-1)/(2T-1)<1$.
+Thus \eqref{eq:fs} holds with the present $H=(K+1)/\eta=\sqrt{T\theta}$ and with its last error term replaced by $T\eta/8$, by Hoeffding's lemma. Consequently,
+\[
+0\le E_i(t)=\max_{s\le t}\{M_t-M_s-C_i(t)+C_i(s)\}\le H,
+\qquad 0\le U_i(t)-U_i(t-1)\le1.
+\]
+The latter follows because each mix loss belongs to $[0,1]$.
+
+\paragraph{Step 2: marginals.}
+Tests and expert draws use independent shared uniforms; the schedule depends only on costs and test uniforms. Conditional on costs and schedule, the round-$t$ law is $P_t=p(U(s))$, where $s<t$ is the latest refresh. Write
+$g_t=\max_i\log((a+U_i(t))/(a+U_i(s)))$.
+Since $h(g)=\min\{1,\exp((2K/\theta)(g-\theta))\}$ forces a refresh at $g\ge\theta$, normalization of the weights $(a+U_i)^{-q}$ gives
+$P_t(i)\le e^{q\theta}p_i(U(t-1))$.
+
+\paragraph{Step 3: potential.}
+For $F(U)=(\sum_i(a+U_i)^{1-q})^{-1/(q-1)}$,
+$\partial_iF=(\sum_j\partial_jF)p_i$ and
+$\sum_j\partial_jF\ge2^{-1/(q-1)}$, by convexity of $x^{q/(q-1)}$.
+Put $A=e^{q\theta}(1+1/a)^q2^{1/(q-1)}$. Since $1/a\le\theta$,
+\[
+\log A\le(2+\log2)\rho/64,\qquad
+A-1\le\rho\bigl(e^{(2+\log2)/64}-1\bigr)<0.044\rho\le\rho/4.
+\]
+Here the inequality $A-1\le\rho(e^{(2+\log2)/64}-1)$ uses convexity of $x\mapsto e^{(2+\log2)x/64}$ on $[0,1]$.
+Along each increment $\Delta U(t)$, every weight decreases by a factor at most $(1+1/a)^q$. Step 2 and integration therefore give
+\[
+\sum_tP_t\cdot\Delta U(t)
+\le A\{F(U(T))-F(0)\}
+\le A\min_iU_i(T)+2a/q.
+\]
+Indeed, $F(U(T))\le a+\min_iU_i(T)$, $F(0)=a2^{-1/(q-1)}$, and
+$A(1-2^{-1/(q-1)})\le A\log2/(q-1)\le2/q$, using $A<2$, $q\ge65$, and $65\log2/64<1$.
+
+\paragraph{Step 4: regret.}
+Along nondecreasing paths, differentiation gives
+$\|dp\|_1=2qp_1p_2|d\log(a+U_1)-d\log(a+U_2)|
+\le(q/2)\sum_i d\log(a+U_i)$.
+Since successive refresh intervals are disjoint and $U_i(T)\le T$,
+$\sum_{t<T}\|P_{t+1}-P_t\|_1\le q\log(1+T/a)\le qK$.
+Summation by parts, using $E(0)=0$ and $-P_T\cdot E(T)\le0$, yields
+\[
+\E[C_{\mathrm{slow}}\mid c,\mathrm{schedule}]-M_T
+=\sum_tP_t\cdot\Delta U(t)-\sum_tP_t\cdot\Delta E(t)
+\le\sum_tP_t\cdot\Delta U(t)+HqK.
+\]
+For $G=\min_iC_i(T)-M_T$, Step 1 gives $G\ge-H$ and
+$\min_iU_i(T)\le G+H$. Hence
+$R_{\mathrm{slow}}\le(A-1)G+2a/q+(A+qK)H$ and
+$R_{\mathrm{fast}}\le-G+T\eta/8$.
+The coefficient of $G$, $(1-\gamma)(A-1)-\gamma$, lies in $[-\gamma,0]$ because $1\le A\le1+\gamma/2$.
+Using $G\ge-H$ and $A<2$ therefore gives
+\[
+R_T(c)\le 2a/q+(2+qK)H+\gamma T\eta/8.
+\]
+
+\paragraph{Step 5: interval concentration.}
+Fix the adversary's product law and draw independent samples $c,c'$.
+Let $M^{(s)}(s,r)$ be the mix loss of fixed-share Hedge restarted uniformly at $s$, meaning with uniform weights for round $s+1$, with $M^{(s)}(s,s)=0$ and $M^{(0)}=M$. Set
+\[
+Y_i(s,r)=C_i(r)-C_i(s)-M^{(s)}(s,r),\qquad
+{D_{\mathrm{inc}}}=\max_{\substack{0\le s<t\le T\\ i\in\{1,2\}}}
+\frac{|Y_i(s,t)-Y'_i(s,t)|}{\sqrt{t-s}},
+\]
+\[
+\Delta=\max_{i,t}|X_i(t)-X'_i(t)|.
+\]
+Changing one cost vector changes every path loss, hence its mix loss, by at most one. Thus each signed difference $W=Y_i(s,t)-Y'_i(s,t)$ has mean zero and depends on $2(t-s)$ independent vectors with sensitivity at most two. The bounded-differences MGF bound gives
+$\E e^{\lambda W}\le e^{\lambda^2(t-s)}$.
+There are $2T(T+1)\le4T^2$ signed triples. Jensen's inequality and the exponential maximum bound, optimized over $\lambda>0$, give
+\[
+\E {D_{\mathrm{inc}}}\le\inf_{\lambda>0}\{\log(4T^2)/\lambda+\lambda\}
+=2\sqrt{\log(4T^2)}<3\sqrt K.
+\]
+The same argument over the $4T$ signed $X_i(t)-X'_i(t)$ gives
+$\E\Delta\le2\sqrt{TK}$; taking running maxima also gives
+$\max_{i,t}|U_i(t)-U'_i(t)|\le\Delta$.
+
+Writing $\Phi_j(s,r)$ for the path partition function on $(s,r]$ conditional on expert $j$ at round $s+1$, the identity $M_r-M_s=-\eta^{-1}\log\sum_jv_{s+1}(j)\Phi_j(s,r)$ holds because, given the data through $s$, the fixed-share path posterior is Markov with marginal $v_{s+1}$ and the prior kernel.
+For the actual starting weights, $v_{s+1}(j)/(1/2)\in[\alpha,2]$.
+Comparing the two path partition functions consequently gives
+\[
+\delta(s,r):=M^{(s)}(s,r)-(M_r-M_s)
+\in[-\log(2T)/\eta,\log2/\eta],
+\qquad |\delta(s,r)-\delta'(s,r)|\le K/\eta<H.
+\]
+Since
+$U_i(t)-U_i(s)=\bigl(\max_{s<r\le t}\{Y_i(s,r)+\delta(s,r)\}-E_i(s)\bigr)^+$,
+the maximum and positive-part maps are contractions in the supremum norm.
+Using $|E_i(s)-E'_i(s)|\le H$ proves
+\[
+|(U_i(t)-U_i(s))-(U'_i(t)-U'_i(s))|
+\le {D_{\mathrm{inc}}}\sqrt{t-s}+K/\eta+H<{D_{\mathrm{inc}}}\sqrt{t-s}+2H.
+\]
+
+\paragraph{Step 6: refresh count.}
+Let $N_{\mathrm{ref}}$ count successful tests, excluding the initial draw. Each success with $g_t\ge\theta/2$ consumes at least $\theta/2$ of the total growth of $\sum_i\log(a+U_i)$, so there are at most $4\log(1+T/a)/\theta$ such successes. Each remaining test succeeds with conditional probability at most $e^{-K}=1/(4T)$. Hence, conditional on either cost sequence,
+\[
+\E N_{\mathrm{ref}}\le \tfrac14+4K/\theta\le N_{\mathrm{ref},0}:=1+4K/\theta\le5K/\theta.
+\]
+
+\paragraph{Step 7: first disagreement.}
+By slow failure we mean that the two action sequences differ, given that the slow branch was chosen.
+Condition on $c,c'$. Before the first schedule disagreement, both anchors are the same $s$. A preceding unsuccessful test has $g<\theta$, and each coordinate increases by at most one; hence both current log-ratios $g_t,g'_t$ are at most
+$\kappa=\theta+1/a\le2\theta$.
+
+For one coordinate put $z=a+U_i(s)$, $D=U_i(t)-U_i(s)$, and use primes for the other run. Interpolate first in $z$, starting from the run with smaller $z$, say $z\le z'$. Along this segment,
+\[
+\left|\frac{\partial}{\partial z}\log(1+D/z)\right|
+=\frac1z\frac{D}{z+D}\le \kappa/a,
+\]
+because $D/(z+D)$ decreases with $z$ and initially equals
+$1-e^{-\log(1+D/z)}\le \kappa$.
+Then interpolate in $D$, whose derivative is at most $1/a$.
+Since $|z-z'|\le\Delta$, Step 5 and contraction of the maximum give
+\[
+|g_t-g'_t|\le\{{D_{\mathrm{inc}}}\sqrt{t-s}+2H+\kappa\Delta\}/a.
+\]
+The function $\log h$ is $(2K/\theta)$-Lipschitz, so
+$|h_t-h'_t|\le(2K/\theta)|g_t-g'_t|(h_t+h'_t)$, using
+$1-e^{-x}\le x$.
+
+Let $\tau$ be the first differing test. The event $\{t\le\tau\}$ and the age $t-s_t$ are measurable before test $t$. The tower property therefore converts the hazard-weighted age sum into a sum over successful refreshes:
+\[
+\E\sum_{t\le\tau}h_t\sqrt{t-s_t}
+=\E\sum_{j:\,t_j\le\tau}\sqrt{\Delta t_j}
+\le\sqrt T\,\E\sqrt{N_{\mathrm{ref}}}\le\sqrt{TN_{\mathrm{ref},0}}.
+\]
+Indeed, the lengths $\Delta t_j$ of the successful refresh intervals sum to at most $T$, so pathwise
+$\sum_j\sqrt{\Delta t_j}\le\sqrt{N_{\mathrm{ref}}\sum_j\Delta t_j}\le\sqrt{N_{\mathrm{ref}}T}$; the last displayed inequality is Jensen's inequality and Step 6. The same tower argument without ages bounds the hazard sum by $N_{\mathrm{ref},0}$, and both statements hold for the primed run.
+
+At a common refresh, shared-uniform sampling fails with probability
+$\dtv(p(U),p(U'))=|p_1(U)-p_1(U')|\le q\Delta/a$:
+the logistic derivative is at most $1/4$, and each log weight argument changes by at most $\Delta/a$. The initial draws agree. A union bound over differing tests and differing draws at common refreshes gives the following upper bound on the probability that the action sequences disagree:
+\[
+\Pr(\mathrm{slow\ failure}\mid c,c')
+\le\frac{4K}{a\theta}
+ \left[{D_{\mathrm{inc}}}\sqrt{TN_{\mathrm{ref},0}}+(2H+\kappa\Delta)N_{\mathrm{ref},0}\right]
++\frac{q\Delta N_{\mathrm{ref},0}}{a}.
+\]
+Taking expectations, using Step 5, $N_{\mathrm{ref},0}\le5K/\theta$, $\kappa\le2\theta$, and $K\ge1$, yields
+\[
+\Pr(\mathrm{slow\ failure})
+\le(12\sqrt5+40+80\sqrt\theta+10q\sqrt\theta)
+ \frac{\sqrt T K^{5/2}}{a\theta^{3/2}}
+\le\frac{79\sqrt T K^{5/2}}{a\theta^{3/2}}
+=\frac{79}{1024}\rho<0.08\rho.
+\]
+The numerical inequality follows from
+$12\sqrt5+40+80/64+10\sqrt{65}/8<79$.
+The shared branch coin adds at most $\gamma=\rho/2$, so total failure is at most $0.58\rho\le\rho$.
+
+Finally, the leading regret term satisfies
+\[
+\frac{2a}{q}
+=\frac{2^{20}\sqrt q\,\sqrt T K^{5/2}}{\rho^{5/2}}
+\le2^{20}\sqrt{65}\,\frac{\sqrt T K^{5/2}}{\rho^3},
+\qquad 2^{20}\sqrt{65}<8.46\cdot10^6.
+\]
+Since $q\sqrt\theta<1.01$, $2\sqrt\theta\le1/32$, and
+$\rho/(16\sqrt\theta)=\sqrt{\rho+64}/2<4.04$, the remaining terms in Step 4 are at most
+$(5.1K+4.1)\sqrt T\le5\sqrt T K^{5/2}$.
+For the last inequality, $(5.1x+4.1)/x^{5/2}$ decreases for $x>0$ and is less than $5$ at $x=\log4$.
+Thus $2^{20}\sqrt{65}+5<10^7$ and $\rho\le1$ give the stated regret constant. Finally, $\Reg_T\le T$ pathwise, proving the asserted minimum. \qed
+
+\providecommand{\dtv}{d_{\mathrm{TV}}}
+
+\subsection{Proof of Theorems~\ref{thm:sqrtn} (candidate stream) and~\ref{thm:sqrteff} (efficient sampler)}\label{app:sqrtn}
+\begingroup
+Let $n\ge2$, $T\ge1$, and $0<\rho\le1$. The two cost sequences are independent draws from the same obliviously chosen product distribution; coordinates within a cost vector need not be independent. Set
+\[
+\begin{gathered}
+b=\log(2n),\quad L=\log(4nT),\quad K=\log(4T),\quad
+q=1+\frac{64b}{\rho},\\
+\theta=\frac{\rho}{64q},\quad k=\frac K\theta,\quad
+a=\frac{64q\sqrt T\,L^{5/2}}{\rho\theta},\quad \gamma=\frac\rho2.
+\end{gathered}
+\]
+In particular,
+\[
+q\theta=\frac{\rho}{64},\qquad k\theta=K,\qquad
+a=\frac{4096q^2\sqrt T\,L^{5/2}}{\rho^2}\ge4096.
+\]
+Both algorithms use a shared initial coin to select fixed-share Hedge with probability $\gamma$, and their respective slow algorithm otherwise. All internal randomness is independent of the costs.
+
+\paragraph{Step 1: tracking baseline.}
+Use $\eta=T^{-1/2}$, $\alpha=(2T)^{-1}$, and
+$H_\star=\sqrt T(\log(2nT)+1)$. Explicitly, $v_1(i)=1/n$ and
+\[
+m_t=-\eta^{-1}\log\sum_i v_t(i)e^{-\eta c_t(i)},\qquad
+v_{t+1}(i)=(1-\alpha)v_t(i)e^{-\eta(c_t(i)-m_t)}+\frac{\alpha}{n}.
+\]
+Put $M_t=\sum_{r\le t}m_r$, $C_i(t)=\sum_{r\le t}c_r(i)$,
+$X_i(t)=C_i(t)-M_t$, $U_i(t)=\max_{0\le s\le t}X_i(s)$, and
+$E_i(t)=U_i(t)-X_i(t)$, with all cumulative quantities initially zero.
+For $\pi\in[n]^T$, let $P(\pi)$ be the fixed-share path probability, with uniform initial law and transition probabilities
+$(1-\alpha)\mathbf{1}_{\{j=i\}}+\alpha/n$, and let
+$C_{\pi}(t)=\sum_{r\le t}c_r(\pi_r)$.
+By induction in the recursion,
+\[
+e^{-\eta M_t}
+ =\sum_{\pi\in[n]^T}P(\pi)e^{-\eta C_{\pi}(t)}.
+\]
+The fixed-share path mixture assigns conditional probability at least
+$(\alpha/n)(1-\alpha)^{t-s-1}$ to expert $i$ throughout $(s,t]$; for $s=0$ its initial probability $1/n$ is even larger. Its negative logarithm divided by $\eta$ is at most $H_\star$, since
+$-(T-1)\log(1-\alpha)\le (T-1)\alpha/(1-\alpha)\le1$.
+Thus \eqref{eq:fs} holds with $H_\star$ in place of its $H$.\footnote{The tracking bound $H_\star$ and the replacement-count bound $N_{\mathrm{death},\star}$ defined below are local to Appendix~\ref{app:sqrtn}; they are distinct from $H$ and $N_{\mathrm{ref},0}$ in Appendix~\ref{app:sqrt}.}
+Its second inequality follows from Hoeffding's lemma, $v_t\cdot c_t\le m_t+\eta/8$.
+Consequently
+\[
+0\le E_i(t)=\max_{s\le t}\{M_t-M_s-C_i(t)+C_i(s)\}\le H_\star.
+\]
+Since $m_t\in[0,1]$, each increment of $X_i$ is at most one. Hence $U_i$ is nondecreasing, $0\le U_i(t)-U_i(t-1)\le1$, and $U_i(t)\le t$.
+
+\paragraph{Step 2: survival, marginals, and variation.}
+Condition first on an arbitrary cost sequence. Write
+\[
+\ell_i(t)=\log(1+U_i(t)/a),\qquad
+h_t(i,z)=\min\{1,e^{k(\ell_i(t)-z-\theta)}\}.
+\]
+For Theorem~\ref{thm:sqrtn}, generate independent candidates
+$(I_j,Z_j,(V_{j,r})_{r\le T})$, with $I_j$ uniform on $[n]$,
+$Z_j\sim\operatorname{Exp}(q)$, and independent uniform $V_{j,r}$.
+A candidate is alive after $t$ precisely when
+$V_{j,r}>h_r(I_j,Z_j)$ for every $r\le t$. Play the first survivor after $t-1$ on round $t$. A replacement scan checks the entire observed history, including rounds before a candidate was first inspected.
+
+Let $s_i(t)$ be survival probability conditional on $I=i$,
+$\bar s(t)=n^{-1}\sum_i s_i(t)$, $w_i(t)=e^{-q\ell_i(t)}$, and
+$\varepsilon=q/[4(q+k)]\le\rho/256$.
+If $\ell_i(t)\ge\theta$, the round-$t$ test kills every candidate with
+$Z\le\ell_i(t)-\theta$; otherwise $e^{q\theta}w_i(t)>1$.
+For the reverse bound, monotonicity gives, for $z\ge\ell_i(t)$,
+$h_r(i,z)\le e^{-K}e^{-k(z-\ell_i(t))}$ whenever $r\le t$.
+The union bound therefore yields
+\[
+\Pr(Z\ge\ell_i(t),\text{ dead}\mid I=i)
+ \le t e^{-K}\int_{\ell_i(t)}^\infty qe^{-qz}e^{-k(z-\ell_i(t))}\,dz
+ \le\varepsilon w_i(t).
+\]
+This proves both directions of the survival sandwich:
+\begin{equation}\label{eq:sqrtn-survival}
+(1-\varepsilon)w_i(t)\le s_i(t)\le e^{q\theta}w_i(t).
+\end{equation}
+Here $e^{-K}=1/(4T)$ and
+$\varepsilon\le q\theta/(4K)=\rho/(256K)\le\rho/256$.
+
+Candidates remain i.i.d.\ conditional on the costs. If $J_t$ is the first survivor after $t$, then
+$\Pr(J_t=j,I_j=i)=(1-\bar s(t))^{j-1}s_i(t)/n$.
+In particular $J_t$ is finite almost surely and, writing
+$p_i(U)=(a+U_i)^{-q}/\sum_j(a+U_j)^{-q}$,
+\[
+Q_t(i):=\Pr(I_{J_t}=i)=\frac{s_i(t)}{\sum_j s_j(t)}
+ \le \mathcal Dp_i(U(t)),\qquad
+\mathcal D=\frac{e^{q\theta}}{1-\varepsilon}.
+\]
+The selected candidate has the original candidate law conditional on survival through $t$. Thus its probability of surviving the next test is $\bar s(t+1)/\bar s(t)$.
+Since $U_i(T-1)\le T-1\le T$, \eqref{eq:sqrtn-survival} gives
+\[
+\bar s(T-1)\ge(1-\varepsilon)\min_i w_i(T-1)
+ \ge(1-\varepsilon)(1+T/a)^{-q}.
+\]
+If $N_{\mathrm{death}}$ counts selected-candidate deaths at times $t<T$, including replacements by the same expert, then, using $\bar s(0)=1$,
+\[
+\begin{aligned}
+\E N_{\mathrm{death}}
+ &=\sum_{t<T}\left(1-\frac{\bar s(t)}{\bar s(t-1)}\right)
+ \le\log\frac1{\bar s(T-1)}\\
+ &\le q\log(1+T/a)-\log(1-\varepsilon)
+ \le2qL=:N_{\mathrm{death},\star}.
+\end{aligned}
+\]
+The last inequality uses $a\ge1$, $\log(1+T)\le L$, and
+$-\log(1-\varepsilon)\le\rho/255\le qL$.
+Every $s_i(t)$ is nonincreasing in $t$. With $\sigma_t=\sum_i s_i(t)$,
+\[
+Q_{t-1}(i)-Q_t(i)
+ \le\frac{s_i(t-1)-s_i(t)}{\sigma_{t-1}}.
+\]
+Summing positive parts proves
+$\dtv(Q_{t-1},Q_t)\le1-\bar s(t)/\bar s(t-1)$, and hence
+\begin{equation}\label{eq:sqrtn-variation}
+\sum_{t<T}\|Q_t-Q_{t-1}\|_1\le2\E N_{\mathrm{death}}\le2N_{\mathrm{death},\star}=4qL.
+\end{equation}
+
+\paragraph{Step 3: potential and regret.}
+Define
+$\Phi(U)=(\sum_i(a+U_i)^{1-q})^{-1/(q-1)}$.
+Then $\partial_i\Phi=\Phi^q(a+U_i)^{-q}$, and the power-mean inequality gives
+\[
+\sum_i(a+U_i)^{-q}
+ \ge n^{-1/(q-1)}
+       \left(\sum_i(a+U_i)^{1-q}\right)^{q/(q-1)},
+\qquad
+\sum_i\partial_i\Phi\ge n^{-1/(q-1)}.
+\]
+For $d\in[0,1]^n$ and $u\in[0,1]$,
+$p_i(U+ud)\ge(1+1/a)^{-q}p_i(U)$: each numerator decreases by at most this factor and the denominator decreases. Integrating $\nabla\Phi(U+ud)\cdot d$, using $Q_{t-1}\le\mathcal Dp(U(t-1))$, and telescoping therefore gives
+\[
+\begin{aligned}
+\sum_{t=1}^T Q_{t-1}\cdot\Delta U(t)
+ &\le A\bigl(\Phi(U(T))-\Phi(0)\bigr)\\
+ &\le A\min_iU_i(T)+aA(1-n^{-1/(q-1)})
+ \le A\min_iU_i(T)+\frac{2ab}{q},
+\end{aligned}
+\]
+where $A=\mathcal D(1+1/a)^q n^{1/(q-1)}$.
+All three factors are at least one, so $A\ge1$.
+Also, $q/a\le\rho/4096$ and
+\[
+\log A\le
+ \left(\frac1{64}+\frac1{255}+\frac1{4096}+\frac1{64}\right)\rho
+ <0.036\rho,\qquad
+A-1\le\rho(e^{0.036}-1)<0.037\rho.
+\]
+The additive bound follows from $1-e^{-x}\le x$, $\log n\le b$, and
+$Aq/(q-1)\le e^{0.036}(1+1/(64b))<2$.
+
+Since $c_t=\Delta U(t)-\Delta E(t)+m_t\mathbf{1}$ and
+$\sum_iQ_{t-1}(i)=1$,
+\[
+\E[\text{slow cost}\mid c]-M_T
+ =\sum_{t=1}^TQ_{t-1}\cdot\Delta U(t)
+  -\sum_{t=1}^TQ_{t-1}\cdot\Delta E(t).
+\]
+Because $E(0)=0$, summation by parts yields
+\[
+\begin{aligned}
+-\sum_{t=1}^TQ_{t-1}\cdot\Delta E(t)
+ &=-Q_{T-1}\cdot E(T)
+   +\sum_{t<T}(Q_t-Q_{t-1})\cdot E(t)\\
+ &\le\frac {H_\star}2\sum_{t<T}\|Q_t-Q_{t-1}\|_1
+ \le H_\star N_{\mathrm{death},\star}.
+\end{aligned}
+\]
+The factor $1/2$ uses $\sum_i(Q_t(i)-Q_{t-1}(i))=0$ and $E_i(t)\in[0,H_\star]$.
+Put $G=\min_i C_i(T)-M_T$. Since $U_i(T)=C_i(T)-M_T+E_i(T)\ge0$,
+$G\ge-H_\star$ and $\min_iU_i(T)\le G+H_\star$.
+Thus expected slow regret is at most
+$(A-1)G+2ab/q+(A+N_{\mathrm{death},\star})H_\star$; by \eqref{eq:fs}, fast regret is at most
+$-G+\sqrt T/8$.
+The mixture coefficient $(1-\gamma)(A-1)-\gamma$ belongs to $[-\gamma,0]$, so its contribution is at most $\gamma H_\star$.
+Since $(1-\gamma)A+\gamma<2$, the calculation gives a term
+$(2+N_{\mathrm{death},\star})H_\star=(2+2qL)H_\star$.
+Enlarging this term to $(2+4qL)H_\star$, we obtain, for every cost sequence $c$,
+\begin{equation}\label{eq:sqrtn-regret}
+R_T(c)\le
+\frac{2ab}{q}+(2+4qL)H_\star+\frac{\rho\sqrt T}{16}.
+\end{equation}
+
+\paragraph{Step 4: concentration.}
+For independent samples $c,c'$, put
+$\Delta=\max_{t\le T,i}|X_i(t)-X'_i(t)|$.
+Changing one cost vector changes every fixed-share path loss by at most one, hence its log-partition value $M_t$ by at most one and $X_i(t)$ by at most two.
+Apply the exponential bounded-differences inequality directly to the mean-zero variable
+$Y_{t,i}=X_i(t)-X'_i(t)$, a function of $2t$ independent vectors with sensitivity two:
+$\E e^{\pm\lambda Y_{t,i}}\le e^{t\lambda^2}$.
+Consequently, Jensen's inequality and a sum over the $2nT$ signed variables give
+\[
+\E\Delta\le\frac{\log(2nT)}{\lambda}+T\lambda
+\quad(\lambda>0),\qquad
+\E\Delta\le2\sqrt{T\log(2nT)}\le2\sqrt{TL}.
+\]
+Running maxima are nonexpansive in the supremum norm, so
+$\max_{t,i}|U_i(t)-U'_i(t)|\le\Delta$ and
+$|\ell_i(t)-\ell'_i(t)|\le\delta:=\Delta/a$.
+
+\paragraph{Step 5: coupling the candidate stream.}
+Fix both samples and share every candidate tuple. Until selected indices disagree, the current $Z$ agrees and its round-$t$ uniform is fresh.
+For $g(x)=\min\{1,e^{kx}\}$,
+$|g(x)-g(y)|\le k|x-y|\max\{g(x),g(y)\}$.
+Thus a death-test disagreement has conditional probability
+$|h-h'|\le k\delta\max(h,h')\le k\delta(h+h')$.
+The expected sum of each run's hazards at $t<T$ equals its expected selected-death count. Stopping at the first disagreement can only reduce these sums, so death tests contribute at most $2k\delta N_{\mathrm{death},\star}$.
+
+For a fresh scanned candidate, condition on $I$ and its history uniforms. Survival is, almost surely, equivalent to $Z>{z_{\mathrm{cut}}}$, where
+\[
+{z_{\mathrm{cut}}}=\max\left\{0,\max_{r\le t}
+ \left(\ell_I(r)-\theta-\frac{\log V_r}{k}\right)\right\}.
+\]
+The corresponding thresholds satisfy $|{z_{\mathrm{cut}}}-{z_{\mathrm{cut}}}'|\le\delta$. Exponential tails give
+\[
+\Pr(\text{alive in exactly one}\mid I,V)
+ \le(1-e^{-q\delta})\Pr(\text{alive in either}\mid I,V).
+\]
+The unused suffix is independent of all inspected candidates. Its first candidate surviving in either run therefore survives in both except with probability at most $1-e^{-q\delta}\le q\delta$.
+There are at most $N_{\mathrm{death},\star}$ common scans in expectation, so scans contribute at most $q\delta N_{\mathrm{death},\star}$.
+History checking is essential both here and for the first-survivor law.
+Using $K\le L$ and $q\theta=\rho/64\le L$,
+\[
+\Pr(\text{slow disagreement}\mid c,c')
+ \le(2k+q)\delta N_{\mathrm{death},\star}
+ \le\frac{6qL^2\Delta}{a\theta}.
+\]
+Step 4 bounds its expectation by
+$12q\sqrt T L^{5/2}/(a\theta)=3\rho/16$.
+The shared mixture coin therefore gives total disagreement probability at most
+$\rho/2+3\rho/16=11\rho/16<\rho$.
+
+\paragraph{Step 6: exact conditional-survivor sampling.}
+For Theorem~\ref{thm:sqrteff}, initially draw a shared uniform expert and
+$Z\sim\operatorname{Exp}(q)$. Death uniforms are indexed by round and never reused.
+At a death after $t<T$, put
+\[
+\kappa_i=\max\{0,\ell_i(t)-\theta\},\quad
+\omega_i=e^{-q\kappa_i},\quad
+Z_\omega=\sum_i\omega_i,\quad F_i(z)=\prod_{u=1}^t(1-h_u(i,z)).
+\]
+Each proposal draws independent $\tau_i\sim\operatorname{Exp}(1)$,
+$\xi\sim\operatorname{Exp}(q)$, and uniform $W$, chooses
+$I=\arg\min_i\tau_i/\omega_i$, sets $Z=\kappa_I+\xi$, and accepts iff $W\le F_I(Z)$.
+The shared blocks $(\tau_{\nu,\mu,i},\xi_{\nu,\mu},W_{\nu,\mu})$ are indexed by replacement number $\nu$ and proposal number $\mu$, with an additional expert index for $\tau$; all blocks and death uniforms are mutually independent.
+
+The race selects $i$ with probability $\omega_i/{Z_\omega}$, so the joint proposal density is
+\[
+\frac{\omega_i}{{Z_\omega}}qe^{-q(z-\kappa_i)}
+ =\frac{qe^{-qz}}{Z_\omega},\qquad z\ge\kappa_i.
+\]
+For $0\le z<\kappa_i$, the round-$t$ factor makes $F_i(z)=0$.
+Thus acceptance produces density proportional to $qe^{-qz}F_i(z)$ on $z\ge0$, exactly the original candidate law conditional on survival through $t$.
+Moreover $\omega_i\le e^{q\theta}w_i(t)$, so \eqref{eq:sqrtn-survival} gives acceptance probability
+\[
+\frac{\sum_i s_i(t)}{Z_\omega}
+ \ge(1-\varepsilon)e^{-q\theta}
+ \ge1-\frac{5\rho}{256}\ge\beta_0:=\frac{251}{256}.
+\]
+The uncapped sampler therefore uses at most $1/\beta_0$ proposals in expectation.
+In the original stream, a replacement is independent of the inspected prefix and has precisely this conditional-survivor law; its future uniforms are fresh.
+The initial law and every transition kernel consequently agree, proving equality of the entire state and action laws. In particular Steps 2--3 and $\E N_{\mathrm{death}}\le N_{\mathrm{death},\star}$ apply unchanged to the uncapped algorithm.
+
+\paragraph{Step 7: coupling the efficient sampler.}
+Again fix the samples. Since $|\kappa_i-\kappa_i'|\le\delta$,
+$|\log\omega_i-\log\omega_i'|\le q\delta$.
+Integrating over the common clock $\tau_i$ gives
+\[
+\Pr(I=I'=i)=
+ \left(\sum_j\max\{\omega_j/\omega_i,\omega_j'/\omega_i'\}\right)^{-1}
+ \ge e^{-2q\delta}\frac{\omega_i}{Z_\omega}.
+\]
+Hence race disagreement has probability at most $1-e^{-2q\delta}\le2q\delta$.
+
+At replacement times $t\ge1$, the same product formula extends $F_i$ to a continuous CDF on the real line. The history perturbation implies
+$F_i(z-\delta)\le F_i'(z)\le F_i(z+\delta)$.
+Conditional on matching proposed experts, $\xi,W$ remain independent of the race. Both acceptance probabilities lie between
+$F_i(\kappa_i+\xi-2\delta)$ and $F_i(\kappa_i+\xi+2\delta)$.
+Since the density of $\kappa_i+\xi$ is bounded by $q$,
+\[
+\E_\xi|F_i(\kappa_i+\xi)-F_i'(\kappa_i'+\xi)|
+ \le q\int_{\mathbb R}[F_i(y+2\delta)-F_i(y-2\delta)]\,dy
+ =4q\delta.
+\]
+The identity follows by Tonelli: each point in the CDF's probability measure contributes an interval of length $4\delta$.
+A proposal is declared bad if its experts or acceptance decisions differ; its probability is at most $6q\delta$.
+Reaching proposal $\mu$ without an earlier bad proposal requires $\mu-1$ rejections in the first run, an event of probability at most $(1-\beta_0)^{\mu-1}$. Fresh proposal blocks therefore bound replacement failure by
+\[
+\sum_{\mu\ge1}6q\delta(1-\beta_0)^{\mu-1}
+ =\frac{6q\delta}{\beta_0}<7q\delta.
+\]
+After a successful coupled replacement the experts agree and
+$|Z-Z'|=|\kappa_I-\kappa_I'|\le\delta$; initially the $Z$'s agree.
+This invariant makes the arguments $\ell_I(t)-Z$ of the death tests differ by at most $2\delta$, so the exponents differ by at most $2k\delta$, whence
+$|h-h'|\le2k\delta(h+h')$.
+Charging stopped hazards to the two selected-death counts and common replacements to the first run's deaths gives
+\[
+\Pr(\text{uncapped slow disagreement}\mid c,c')
+ \le(4k+7q)\delta N_{\mathrm{death},\star}
+ \le\frac{10qL^2\Delta}{a\theta}.
+\]
+Here $7q\le k$, since $k/q=64K/\rho\ge64\log4$.
+Taking expectations gives
+$20q\sqrt T L^{5/2}/(a\theta)=5\rho/16$.
+
+\paragraph{Step 8: capping, constants, and resources.}
+Cap each replacement at
+$m_{\mathrm{cap}}=\lceil\log_2(32T^2/\rho)\rceil$ proposals.
+If all are rejected, play expert $1$ for all remaining rounds, with no further tests or replacements.
+For every cost sequence, a run reaches a cap with probability at most
+$T(1-\beta_0)^{m_{\mathrm{cap}}}\le T2^{-m_{\mathrm{cap}}}\le\rho/(32T)$.
+Couple capped and uncapped versions until that event. Including either run's cap event and the fast branch gives
+\[
+\Pr(\text{disagreement})
+ \le\frac{5\rho}{16}+\frac{\rho}{16T}+\frac\rho2
+ \le\frac{7\rho}{8}<\rho.
+\]
+Capping increases expected regret by at most $T\Pr(\text{cap})\le\rho/32$, so \eqref{eq:sqrtn-regret} holds with this additional term.
+
+For completeness, $q\le65b/\rho$, $H_\star\le(5/4)\sqrt T L$, and $qL\ge4$ imply
+\[
+\begin{aligned}
+\frac{2ab}{q}
+ &=\frac{8192bq\sqrt T L^{5/2}}{\rho^2}
+ \le532480\,\frac{\sqrt T b^2L^{5/2}}{\rho^3},\\
+(2+4qL)H_\star+\frac{\rho\sqrt T}{16}+\frac\rho{32}
+ &\le6q\sqrt T L^2+\frac{\rho\sqrt T}{16}+\frac\rho{32}
+ \le391\,\frac{\sqrt T b^2L^{5/2}}{\rho^3}.
+\end{aligned}
+\]
+Thus both regret bounds are below the asserted $10^6$ constant.
+The pointwise inequality $\Reg_T\le T$ supplies the minimum with $T$.
+
+Finally, count arithmetic, exp/log, and random-variate operations as unit cost.
+The cost model assumes random access to the indexed shared random blocks.
+Store the $nT$ historical $\ell$-values. Baseline updates cost $O(n)$ per round, and a proposal at time $t$ costs $O(n+t)$ for its race and product.
+Worst-case work per round is therefore
+$O(n+m_{\mathrm{cap}}(n+T))=O((n+T)\log(2T/\rho))$.
+The expected proposal count is at most
+$\min\{T,N_{\mathrm{death},\star}\}/\beta_0$; capping only truncates this work.
+Expected total work is
+$O(nT+(n+T)\min\{T,N_{\mathrm{death},\star}\})=O(nT+TqL)$,
+or $O(n+qL)$ amortized per round. Generating the indexed random blocks on demand and discarding used proposals requires only $O(nT)$ memory.
+\endgroup
+
